@@ -1,0 +1,135 @@
+{
+  "scope": "loopback viewer access only; not proof of remote access control or confidentiality",
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "checks": [
+    {
+      "protocol": "srt",
+      "mode": "correct",
+      "sender_bound": true,
+      "viewer_started": true,
+      "receiver_rc": 0,
+      "sender_rc": 255,
+      "bytes": 264892,
+      "frames": 75,
+      "decoded": true,
+      "rejection_evidence": false,
+      "passed": true,
+      "invalid_option": false,
+      "diagnostics": []
+    },
+    {
+      "protocol": "srt",
+      "mode": "wrong",
+      "sender_bound": true,
+      "viewer_started": true,
+      "receiver_rc": 251,
+      "sender_rc": 0,
+      "bytes": 0,
+      "frames": 0,
+      "decoded": false,
+      "rejection_evidence": true,
+      "passed": true,
+      "invalid_option": false,
+      "diagnostics": [
+        "Transport reports wrong secret"
+      ]
+    },
+    {
+      "protocol": "srt",
+      "mode": "none",
+      "sender_bound": true,
+      "viewer_started": true,
+      "receiver_rc": 251,
+      "sender_rc": 0,
+      "bytes": 0,
+      "frames": 0,
+      "decoded": false,
+      "rejection_evidence": true,
+      "passed": true,
+      "invalid_option": false,
+      "diagnostics": [
+        "Transport reports missing encryption"
+      ]
+    },
+    {
+      "protocol": "srt",
+      "mode": "correct_after",
+      "sender_bound": true,
+      "viewer_started": true,
+      "receiver_rc": 0,
+      "sender_rc": 255,
+      "bytes": 264892,
+      "frames": 75,
+      "decoded": true,
+      "rejection_evidence": false,
+      "passed": true,
+      "invalid_option": false,
+      "diagnostics": []
+    },
+    {
+      "protocol": "rist",
+      "mode": "correct",
+      "sender_bound": true,
+      "viewer_started": true,
+      "receiver_rc": 0,
+      "sender_rc": 255,
+      "bytes": 240640,
+      "frames": 65,
+      "decoded": true,
+      "rejection_evidence": false,
+      "passed": true,
+      "invalid_option": false,
+      "diagnostics": []
+    },
+    {
+      "protocol": "rist",
+      "mode": "wrong",
+      "sender_bound": true,
+      "viewer_started": true,
+      "receiver_rc": 0,
+      "sender_rc": 187,
+      "bytes": 0,
+      "frames": 0,
+      "decoded": false,
+      "rejection_evidence": true,
+      "passed": true,
+      "invalid_option": false,
+      "diagnostics": [
+        "Transport saw malformed RTP and disabled/ignored processing"
+      ]
+    },
+    {
+      "protocol": "rist",
+      "mode": "none",
+      "sender_bound": true,
+      "viewer_started": true,
+      "receiver_rc": 0,
+      "sender_rc": 187,
+      "bytes": 0,
+      "frames": 0,
+      "decoded": false,
+      "rejection_evidence": true,
+      "passed": true,
+      "invalid_option": false,
+      "diagnostics": [
+        "Transport explicitly ignored clear communication"
+      ]
+    },
+    {
+      "protocol": "rist",
+      "mode": "correct_after",
+      "sender_bound": true,
+      "viewer_started": true,
+      "receiver_rc": 0,
+      "sender_rc": 255,
+      "bytes": 240640,
+      "frames": 65,
+      "decoded": true,
+      "rejection_evidence": false,
+      "passed": true,
+      "invalid_option": false,
+      "diagnostics": []
+    }
+  ],
+  "passed": true
+}
