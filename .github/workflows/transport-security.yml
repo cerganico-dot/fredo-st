@@ -20,7 +20,8 @@ jobs:
       - name: Install tested transport tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates ffmpeg=7.1.6-0+deb13u1 iproute2 python3
+          apt-get install -y --no-install-recommends ca-certificates ffmpeg iproute2 python3
+          dpkg-query -W ffmpeg librist4 libsrt1.5-gnutls || true
           ffmpeg -version | head -n 1
           ffmpeg -hide_banner -protocols
       - uses: actions/checkout@v4
