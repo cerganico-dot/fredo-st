@@ -2,11 +2,11 @@ name: Transport security loopback
 on:
   push:
     paths:
-      - 'tests/security_test.py'
+      - 'tests/*_test.py'
       - '.github/workflows/transport-security.yml'
   pull_request:
     paths:
-      - 'tests/security_test.py'
+      - 'tests/*_test.py'
       - '.github/workflows/transport-security.yml'
   workflow_dispatch:
 permissions:
@@ -28,12 +28,20 @@ jobs:
         with:
           persist-credentials: false
       - name: Check SRT and RIST transport
-        run: python3 tests/security_test.py --output security-summary.json
+        run: |
+          set +e
+          python3 tests/security_test.py --output security-summary.json
+          ingress=$?
+          python3 tests/viewer_test.py --output viewer-summary.json
+          viewer=$?
+          test "$ingress" -eq 0 && test "$viewer" -eq 0
       - name: Save sanitized verdict
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: transport-loopback-summary
-          path: security-summary.json
+          path: |
+            security-summary.json
+            viewer-summary.json
           if-no-files-found: warn
           retention-days: 7
