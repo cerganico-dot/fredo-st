@@ -1,0 +1,38 @@
+name: Transport security loopback
+on:
+  push:
+    paths:
+      - 'tests/security_test.py'
+      - '.github/workflows/transport-security.yml'
+  pull_request:
+    paths:
+      - 'tests/security_test.py'
+      - '.github/workflows/transport-security.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  loopback:
+    runs-on: ubuntu-24.04
+    container: debian:13-slim
+    timeout-minutes: 8
+    steps:
+      - name: Install tested transport tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates ffmpeg=7.1.6-0+deb13u1 iproute2 python3
+          ffmpeg -version | head -n 1
+          ffmpeg -hide_banner -protocols
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check SRT and RIST transport
+        run: python3 tests/security_test.py --output security-summary.json
+      - name: Save sanitized verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: transport-loopback-summary
+          path: security-summary.json
+          if-no-files-found: warn
+          retention-days: 7
