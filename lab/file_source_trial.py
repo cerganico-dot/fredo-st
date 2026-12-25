@@ -35,6 +35,9 @@ def qc(p,root):
     rows=md5_by_stream(md5)
     # Frame MD5 includes stream index, DTS, PTS, duration and size.
     records={k:{"count":len(v),"sha256":sha(json.dumps(v,separators=(",",":")).encode())} for k,v in rows.items()}
+    # decode_cmd maps video then stereo PCM_s16le from the normalized TS.
+    if "1" in rows:
+        records["1"]["pcm_samples_per_channel"]=sum(int(row[4]) for row in rows["1"])//4
     packets,streams=packet_info(p)
     for k,v in streams.items():
         subset=[z["pts"] for z in packets if z["stream_index"]==v["index"]]
@@ -208,7 +211,16 @@ def receive(a):
         if client[0]:client[0].close()
         listen.close();stop(proc);t.join(5);wire.lib.fredo_cleanup()
     actual=qc(out,root) if released==m["seconds"] else None
-    events.update({"released":released,"trial_id":m["trial_id"],"received_qc":actual,"exact":actual==m["reference_qc"],"passed":actual==m["reference_qc"] and not events["alarms"]})
+    exact=actual==m["reference_qc"] and not events["alarms"]
+    margin=min(events["release_margin"],default=0)
+    final_lag=events["arrival_lag"][-1] if events["arrival_lag"] else None
+    admission=exact and margin>=5 and final_lag is not None and final_lag<=2.5
+    if exact and not admission:events["alarms"].append("CAPACITY_ADMISSION_FAILED: file exact, deadline margin or final arrival lag below gate")
+    events.update({"released":released,"trial_id":m["trial_id"],"received_qc":actual,
+                   "exact":actual==m["reference_qc"],"continuity_passed":exact,
+                   "min_release_margin_s":margin,"last_arrival_lag_s":final_lag,
+                   "max_release_late_s":max(events["release_late"],default=0),
+                   "passed":bool(admission)})
     dump(root/"receiver-summary.json",events);print(json.dumps({k:v for k,v in events.items() if k not in ("arrival_lag","release_margin","release_late")}));return 0 if events["passed"] else 1
 
 def main():
