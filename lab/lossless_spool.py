@@ -80,18 +80,30 @@ class Journal:
             return c.execute("SELECT count(*),COALESCE(sum(length(body)),0) FROM media").fetchone()
 
 def run_cmd(args):
-    p=subprocess.run(args,check=True,capture_output=True,text=True)
+    p=subprocess.run(args,capture_output=True,text=True)
+    if p.returncode: raise RuntimeError(f'{args[0]} exit {p.returncode}: {p.stderr[-2000:]}')
     return p.stdout
 
 def generate(root,n):
-    run_cmd(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","lavfi","-i","testsrc2=size=320x180:rate=25","-t",str(n),"-an","-c:v","libx264","-threads","1","-preset","ultrafast","-g","25","-keyint_min","25","-sc_threshold","0","-bf","0","-pix_fmt","yuv420p","-b:v","500k","-maxrate","500k","-bufsize","1000k","-f","segment","-segment_time","1","-segment_format","mpegts","-segment_format_options","mpegts_flags=+resend_headers","-reset_timestamps","0",str(root/"part%04d.ts")])
-    paths=sorted(root.glob("part*.ts"))
-    assert len(paths)==n, ("unexpected segment count",len(paths))
-    parts=[p.read_bytes() for p in paths]
+    # Encode one continuous MPEG-TS first. Cut at actual video keyframe
+    # packet boundaries, without re-muxing: preserve every continuity counter,
+    # PAT/PMT, PCR and original timestamp byte when reassembled in order.
     joined=root/"source.ts"
-    joined.write_bytes(b"".join(parts))
-    pts=[p["pts"] for p in json.loads(run_cmd(["ffprobe","-v","error","-select_streams","v:0","-show_packets","-show_entries","packet=pts","-of","json",str(joined)]))["packets"]]
+    run_cmd(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","lavfi","-i","testsrc2=size=320x180:rate=25","-t",str(n),"-an","-c:v","libx264","-threads","1","-preset","ultrafast","-g","25","-keyint_min","25","-sc_threshold","0","-bf","0","-pix_fmt","yuv420p","-b:v","500k","-maxrate","500k","-bufsize","1000k","-f","mpegts",str(joined)])
+    packets=json.loads(run_cmd(["ffprobe","-v","error","-select_streams","v:0","-show_packets","-show_entries","packet=pts,pos,flags","-of","json",str(joined)]))["packets"]
+    pts=[p["pts"] for p in packets]
     assert len(pts)==n*FPS and all(b-a==TIMESCALE//FPS for a,b in zip(pts,pts[1:])), "source timestamp discontinuity"
+    raw=joined.read_bytes()
+    assert len(raw)%188==0
+    offsets=[0]
+    for k in range(FPS,len(packets),FPS):
+        p=packets[k]
+        pos=int(p["pos"])
+        assert "K" in p["flags"] and pos%188==0 and raw[pos]==0x47 and pos>offsets[-1],"expected MPEG-TS keyframe packet boundary"
+        offsets.append(pos)
+    offsets.append(len(raw))
+    parts=[raw[a:b] for a,b in zip(offsets,offsets[1:])]
+    assert len(parts)==n and b"".join(parts)==raw
     out=root/"ref.md5"
     run_cmd(["ffmpeg","-hide_banner","-v","error","-xerror","-y","-copyts","-i",str(joined),"-map","0:v:0","-fps_mode","passthrough","-f","framemd5",str(out)])
     return parts, pts[0], hash_lines(out)
