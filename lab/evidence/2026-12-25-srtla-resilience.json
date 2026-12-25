@@ -1,0 +1,223 @@
+{
+  "scope": "real SRTLA binaries, two emulated loopback paths; NOT independent WANs, production qualification or Starlink+5G",
+  "upstream": "37862da3d0c13b46956efd3f88877053293d97d6",
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "latency_ms": 3000,
+  "fault_interval_seconds": [
+    4,
+    9
+  ],
+  "checks": [
+    {
+      "scenario": "healthy",
+      "receiver_ready": true,
+      "registered_paths": [
+        "127.0.0.2",
+        "127.0.0.3"
+      ],
+      "path_packet_counts": {
+        "127.0.0.2": {
+          "before": {
+            "offered_data": 191,
+            "sent_data": 191,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          },
+          "during": {
+            "offered_data": 215,
+            "sent_data": 215,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          },
+          "after": {
+            "offered_data": 320,
+            "sent_data": 320,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          }
+        },
+        "127.0.0.3": {
+          "before": {
+            "offered_data": 172,
+            "sent_data": 172,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          },
+          "during": {
+            "offered_data": 188,
+            "sent_data": 188,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          },
+          "after": {
+            "offered_data": 285,
+            "sent_data": 285,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          }
+        }
+      },
+      "cut_path": null,
+      "surviving_path_during_cut": null,
+      "restored_path_after_cut": null,
+      "injected_data_loss": 0,
+      "receiver_rc": 0,
+      "sender_rc": 255,
+      "frame_count": 350,
+      "expected_frames": 350,
+      "frame_hashes_match": true,
+      "receiver_progress_updates": 33,
+      "max_receiver_progress_gap_seconds": 0.319,
+      "relay_error": null,
+      "both_paths_pre": true,
+      "passed": true
+    },
+    {
+      "scenario": "loss5",
+      "receiver_ready": true,
+      "registered_paths": [
+        "127.0.0.2",
+        "127.0.0.3"
+      ],
+      "path_packet_counts": {
+        "127.0.0.2": {
+          "before": {
+            "offered_data": 195,
+            "sent_data": 186,
+            "dropped_data": 9,
+            "dropped_datagrams": 9,
+            "dropped_inflight": 0
+          },
+          "during": {
+            "offered_data": 229,
+            "sent_data": 218,
+            "dropped_data": 11,
+            "dropped_datagrams": 11,
+            "dropped_inflight": 0
+          },
+          "after": {
+            "offered_data": 363,
+            "sent_data": 345,
+            "dropped_data": 18,
+            "dropped_datagrams": 18,
+            "dropped_inflight": 0
+          }
+        },
+        "127.0.0.3": {
+          "before": {
+            "offered_data": 198,
+            "sent_data": 189,
+            "dropped_data": 9,
+            "dropped_datagrams": 9,
+            "dropped_inflight": 0
+          },
+          "during": {
+            "offered_data": 221,
+            "sent_data": 210,
+            "dropped_data": 11,
+            "dropped_datagrams": 11,
+            "dropped_inflight": 0
+          },
+          "after": {
+            "offered_data": 318,
+            "sent_data": 303,
+            "dropped_data": 15,
+            "dropped_datagrams": 15,
+            "dropped_inflight": 0
+          }
+        }
+      },
+      "cut_path": null,
+      "surviving_path_during_cut": null,
+      "restored_path_after_cut": null,
+      "injected_data_loss": 73,
+      "receiver_rc": 0,
+      "sender_rc": 255,
+      "frame_count": 350,
+      "expected_frames": 350,
+      "frame_hashes_match": true,
+      "receiver_progress_updates": 33,
+      "max_receiver_progress_gap_seconds": 0.319,
+      "relay_error": null,
+      "both_paths_pre": true,
+      "passed": true
+    },
+    {
+      "scenario": "blackout",
+      "receiver_ready": true,
+      "registered_paths": [
+        "127.0.0.2",
+        "127.0.0.3"
+      ],
+      "path_packet_counts": {
+        "127.0.0.2": {
+          "before": {
+            "offered_data": 191,
+            "sent_data": 190,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          },
+          "during": {
+            "offered_data": 201,
+            "sent_data": 0,
+            "dropped_data": 201,
+            "dropped_datagrams": 300,
+            "dropped_inflight": 1
+          },
+          "after": {
+            "offered_data": 12,
+            "sent_data": 12,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          }
+        },
+        "127.0.0.3": {
+          "before": {
+            "offered_data": 172,
+            "sent_data": 172,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          },
+          "during": {
+            "offered_data": 426,
+            "sent_data": 426,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          },
+          "after": {
+            "offered_data": 593,
+            "sent_data": 593,
+            "dropped_data": 0,
+            "dropped_datagrams": 0,
+            "dropped_inflight": 0
+          }
+        }
+      },
+      "cut_path": "127.0.0.2",
+      "surviving_path_during_cut": 426,
+      "restored_path_after_cut": 12,
+      "injected_data_loss": 201,
+      "receiver_rc": 0,
+      "sender_rc": 255,
+      "frame_count": 350,
+      "expected_frames": 350,
+      "frame_hashes_match": true,
+      "receiver_progress_updates": 33,
+      "max_receiver_progress_gap_seconds": 0.319,
+      "relay_error": null,
+      "both_paths_pre": true,
+      "passed": true
+    }
+  ],
+  "passed": true
+}
