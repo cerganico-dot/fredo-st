@@ -12,7 +12,7 @@ import tempfile, threading, time
 DURATION=75
 RATE=25
 CHUNK=1316
-BUFFER_MS=1500
+BUFFER_MS=3000
 CUTS=((20.0,30.0,0),(48.0,58.0,1))
 
 def sha(data):
@@ -34,8 +34,8 @@ def ensure_loopback():
     if [r["ifname"] for r in json.loads(out.stdout)] != ["lo"]:
         raise SystemExit("loopback only namespace required")
 
-def framehash(path):
-    p=sp.run(["ffmpeg","-nostdin","-v","error","-xerror","-i",str(path),
+def framehash(path,strict=True):
+    p=sp.run(["ffmpeg","-nostdin","-v","error"]+(["-xerror"] if strict else [])+["-i",str(path),
               "-map","0:v:0","-f","framemd5","-"],capture_output=True,text=True,timeout=100)
     if p.returncode:
         return [],False
@@ -184,13 +184,28 @@ def native_stats(path):
     # Some package versions log JSON, others plain text. Extract only named
     # numeric ARQ/drop metrics from real log lines; never output raw logs.
     hits=collections.defaultdict(list)
-    names=r"retransmitted|retransmits|retransmit|recovered|lost|missing|reordered|duplicates|duplicate|retries"
-    pat=re.compile(r'["\\s,]('+names+r')["\\s]*[:=]\\s*(\\d+(?:\\.\\d+)?)',re.I)
-    text=path.read_text(errors="replace")
-    for line in text.splitlines():
-        for key,value in pat.findall(line):
-            hits[key.lower()].append(float(value))
-    return {k:dict(samples=len(v),maximum=max(v),last=v[-1]) for k,v in hits.items()}
+    allowed={"retransmitted","retransmits","retransmit","recovered","lost","missing",
+             "reordered","duplicates","duplicate","retries","received","sent","bandwidth",
+             "retry_bandwidth","rtt","dropped_late","retransmit_skipped"}
+    decoder=json.JSONDecoder()
+    def visit(value,prefix):
+        if isinstance(value,dict):
+            for k,v in value.items():
+                if k.lower() in allowed and isinstance(v,(int,float)) and not isinstance(v,bool):
+                    hits[".".join(prefix+[k])].append(float(v))
+                elif isinstance(v,(list,dict)):
+                    visit(v,prefix+[k])
+        elif isinstance(value,list):
+            for item in value:
+                visit(item,prefix+["[]"])
+    for line in path.read_text(errors="replace").splitlines():
+        pos=line.find("{")
+        if pos<0: continue
+        try: obj,_=decoder.raw_decode(line[pos:])
+        except (ValueError,TypeError): continue
+        visit(obj,[])
+    return {k:dict(samples=len(v),maximum=max(v),last=v[-1],sum_reported_values=sum(v))
+            for k,v in hits.items()}
 
 def case(folder,source,expected,weight,base):
     folder.mkdir()
@@ -210,8 +225,8 @@ def case(folder,source,expected,weight,base):
     setup_ready=False
     try:
         with rxlog.open("w") as rlog,txlog.open("w") as slog:
-            receiver_urls=",".join(f"rist://@127.0.0.1:{base+4+i}?buffer={BUFFER_MS}&session-timeout=1500&keepalive-interval=100" for i in range(2))
-            sender_urls=",".join(f"rist://127.0.0.1:{base+2+i}?weight={weight}&buffer={BUFFER_MS}&session-timeout=1500&keepalive-interval=100" for i in range(2))
+            receiver_urls=",".join(f"rist://@127.0.0.1:{base+4+i}?buffer={BUFFER_MS}&session-timeout=1000&keepalive-interval=100" for i in range(2))
+            sender_urls=",".join(f"rist://127.0.0.1:{base+2+i}?weight={weight}&buffer={BUFFER_MS}&session-timeout=1000&keepalive-interval=100" for i in range(2))
             rx=sp.Popen(["ristreceiver","-i",receiver_urls,"-o",f"udp://127.0.0.1:{base+1}",
                   "-p","1","-s",key,"-e","256","-b",str(BUFFER_MS),"-S","1000","-v","6"],
                   stdout=rlog,stderr=rlog)
@@ -254,6 +269,7 @@ def case(folder,source,expected,weight,base):
     out.write_bytes(media)
     decoded,clean=framehash(out) if media else ([],False)
     matches=clean and decoded==expected
+    forgiving,forgiving_ok=(decoded,clean) if clean else framehash(out,False) if media else ([],False)
     byte_matches=media==source
     routes_out=[r.report() for r in routes]
     # Packet identity: only unique source datagrams contribute (many TS
@@ -266,6 +282,7 @@ def case(folder,source,expected,weight,base):
         h=sha(x)
         if h in by_hash and h not in seen:
             seen.add(h); samples.append(max(0,t-by_hash[h]))
+    absent_unique_indices=[i for i,x in enumerate(sent) if hashes[sha(x)]==1 and sha(x) not in seen]
     samples.sort()
     gaps=[b-a for a,b in zip(collector.times,collector.times[1:])]
     bytes_offered=sum(r["counts"][p]["out"]["bytes_offered"]
@@ -296,6 +313,9 @@ def case(folder,source,expected,weight,base):
        source_bytes=len(source),received_bytes=len(media),byte_match=byte_matches,
        expected_frames=len(expected),received_decodable_frames=len(decoded),
        strict_decode_clean=clean,frame_hashes_match=matches,complete_candidate_pass=proved,
+       tolerant_decodable_frames=len(forgiving),tolerant_decode_exit_success=forgiving_ok,
+       missing_unique_input_datagrams=len(absent_unique_indices),
+       missing_unique_datagram_time_samples_s=[round(i*DURATION/len(source_chunks),3) for i in absent_unique_indices[:120]],
        source_mbps=round(len(source)*8/DURATION/1e6,5),
        aggregate_wire_payload_mbps=round(bytes_offered*8/DURATION/1e6,5),
        normal_wire_payload_mbps_per_route=[round(x*8/normal_seconds/1e6,5) for x in normal_bytes],
@@ -305,6 +325,7 @@ def case(folder,source,expected,weight,base):
        udp_latency_p95_seconds=round(samples[min(len(samples)-1,int(len(samples)*.95))],4) if samples else None,
        max_udp_packet_arrival_gap_s=round(max(gaps),4) if gaps else None,
        sender_native_stats=native_stats(txlog),receiver_native_stats=native_stats(rxlog),
+       native_stats_semantics="JSON scope path; sum_reported_values is not assumed cumulative; instant fields are summed separately by scope",
        process_alive_at_end={"sender":tx_exit is None,"receiver":rx_exit is None},
        cut_checks=cut_checks,routes=routes_out)
 
