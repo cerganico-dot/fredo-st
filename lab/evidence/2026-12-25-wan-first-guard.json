@@ -1,0 +1,38 @@
+{
+  "github_run": 51827018088,
+  "job": 160227140740,
+  "scope": "two independently allocated CI VMs over public UDP WireGuard, media in authenticated overlay; not independent Starlink/5G ISPs",
+  "passed": false,
+  "endpoint_status": [
+    "not_distinct_runner",
+    "not_distinct_runner"
+  ],
+  "authenticated_public_endpoint_path": false,
+  "expected_frames": 500,
+  "decoded_remote_frames": 0,
+  "frame_hashes_relative_pts_match": false,
+  "two_logical_paths_observed": false,
+  "logical_path_large_datagrams": [],
+  "endpoint_reports": [
+    {
+      "role": "send",
+      "status": "not_distinct_runner",
+      "stun_candidate": true,
+      "wg_handshake": false,
+      "media": null,
+      "scope": "two hosted runner candidates; no physical ISP independence",
+      "distinct_runner_identity": false,
+      "peer_stun_candidate": true
+    },
+    {
+      "role": "receive",
+      "status": "not_distinct_runner",
+      "stun_candidate": true,
+      "wg_handshake": false,
+      "media": null,
+      "scope": "two hosted runner candidates; no physical ISP independence",
+      "distinct_runner_identity": false,
+      "peer_stun_candidate": true
+    }
+  ]
+}
