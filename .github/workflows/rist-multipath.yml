@@ -1,0 +1,33 @@
+name: RIST encrypted multipath comparison
+on:
+  push:
+    paths:
+      - 'lab/rist_multipath.py'
+      - '.github/workflows/rist-multipath.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-multipath:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install distro libRIST and FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rist-tools ffmpeg iproute2 util-linux
+          dpkg-query -W rist-tools librist4
+      - name: Test encrypted duplicate and weighted RIST
+        run: |
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec python3 "$1" --output "$2"' _ "$PWD/lab/rist_multipath.py" "$PWD/rist-multipath-summary.json"
+      - name: Save sanitized summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rist-multipath-summary
+          path: rist-multipath-summary.json
+          if-no-files-found: warn
+          retention-days: 7
