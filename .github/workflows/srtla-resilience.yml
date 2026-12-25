@@ -1,0 +1,39 @@
+name: SRTLA resilience lab
+on:
+  push:
+    paths:
+      - 'lab/srtla_resilience.py'
+      - '.github/workflows/srtla-resilience.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install free lab dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg iproute2 build-essential util-linux
+          ffmpeg -version | head -n 1
+      - name: Build pinned upstream SRTLA
+        run: |
+          git clone --no-checkout https://github.com/BELABOX/srtla.git "$RUNNER_TEMP/srtla"
+          git -C "$RUNNER_TEMP/srtla" checkout --detach 37862da3d0c13b46956efd3f88877053293d97d6
+          make -C "$RUNNER_TEMP/srtla" -j2
+          "$RUNNER_TEMP/srtla/srtla_send" -v
+      - name: Run isolated loopback network lab
+        run: |
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec python3 "$1" --srtla-dir "$2" --output "$3"' _ "$PWD/lab/srtla_resilience.py" "$RUNNER_TEMP/srtla" "$PWD/srtla-resilience-summary.json"
+      - name: Save sanitized report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: srtla-resilience-summary
+          path: srtla-resilience-summary.json
+          if-no-files-found: warn
+          retention-days: 7
