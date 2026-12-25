@@ -1,0 +1,627 @@
+{
+  "verified_run": 51829189260,
+  "job": 160233796229,
+  "artifact": 17864289745,
+  "commit": "00d1eb14accf9280e85317268bb7e852dccdccc6",
+  "scope": "encrypted SRT Live Message mode with app sequence framing and no late drop over actual SRTLA two emulated loopback routes; protected delayed mode, not instantaneous live SDI/WAN",
+  "upstream": "37862da3d0c13b46956efd3f88877053293d97d6",
+  "fps": 50,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "source_av": {
+    "video_frames": 3250,
+    "audio_packets": 3048,
+    "pcm_samples": 3121152,
+    "pcm_sha256": "ad5c062bc576bcc4d5e505435ac120dc4b83e36bae1679cc0059459e89f85051",
+    "video_first_pts": 127920,
+    "audio_first_pts": 126000,
+    "video_last_pts": 5976120,
+    "audio_last_pts": 5976240,
+    "visual_marker_count": 65,
+    "audio_marker_count": 65,
+    "paired_interior_markers": 63,
+    "max_av_marker_offset_ms": 1.333,
+    "marker_pass": true
+  },
+  "positive": {
+    "sender_acked": 65,
+    "receiver_new": 65,
+    "duplicates": 1,
+    "ack_lost": 1,
+    "alarms": [],
+    "sessions": [
+      {
+        "registered_paths": [
+          "127.0.0.2",
+          "127.0.0.3"
+        ],
+        "error": null,
+        "packet_counts": {
+          "offered_data": 13066,
+          "data_forwarded": 10194,
+          "rexmit_offered": 2209,
+          "rexmit_forwarded": 2209,
+          "data_dropped": 2872
+        },
+        "observed_nak_control": 779,
+        "unique_sequences_observed_dropped": 2872,
+        "unique_dropped_sequences_retransmitted_forwarded": 0,
+        "retransmit_recovery_seconds": {
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "phases": {
+          "127.0.0.2": {
+            "ordinary": {
+              "data_offered": 7689,
+              "data_dropped": 0,
+              "data_forwarded": 7689
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 2781,
+              "data_dropped": 2781,
+              "data_forwarded": 0
+            }
+          },
+          "127.0.0.3": {
+            "ordinary": {
+              "data_offered": 2505,
+              "data_dropped": 0,
+              "data_forwarded": 2505
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 91,
+              "data_dropped": 91,
+              "data_forwarded": 0
+            }
+          }
+        },
+        "windows": [
+          {
+            "name": "both_paths_down",
+            "start": 12,
+            "end": 31,
+            "cut_paths": [
+              "127.0.0.2",
+              "127.0.0.3"
+            ],
+            "first_media_after_restore_seconds": {
+              "127.0.0.2": null,
+              "127.0.0.3": null
+            }
+          }
+        ],
+        "registered": true,
+        "reverse_application_packets": 11,
+        "session_error": "ack failed: OSError"
+      },
+      {
+        "registered_paths": [],
+        "error": null,
+        "packet_counts": {},
+        "observed_nak_control": 0,
+        "unique_sequences_observed_dropped": 0,
+        "unique_dropped_sequences_retransmitted_forwarded": 0,
+        "retransmit_recovery_seconds": {
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "phases": {
+          "127.0.0.2": {
+            "ordinary": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          },
+          "127.0.0.3": {
+            "ordinary": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          }
+        },
+        "windows": [
+          {
+            "name": "both_paths_down",
+            "start": 12,
+            "end": 31,
+            "cut_paths": [
+              "127.0.0.2",
+              "127.0.0.3"
+            ],
+            "first_media_after_restore_seconds": {
+              "127.0.0.2": null,
+              "127.0.0.3": null
+            }
+          }
+        ],
+        "registered": false,
+        "reverse_application_packets": 0,
+        "session_error": "registration unavailable"
+      },
+      {
+        "registered_paths": [],
+        "error": null,
+        "packet_counts": {},
+        "observed_nak_control": 0,
+        "unique_sequences_observed_dropped": 0,
+        "unique_dropped_sequences_retransmitted_forwarded": 0,
+        "retransmit_recovery_seconds": {
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "phases": {
+          "127.0.0.2": {
+            "ordinary": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          },
+          "127.0.0.3": {
+            "ordinary": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          }
+        },
+        "windows": [
+          {
+            "name": "both_paths_down",
+            "start": 12,
+            "end": 31,
+            "cut_paths": [
+              "127.0.0.2",
+              "127.0.0.3"
+            ],
+            "first_media_after_restore_seconds": {
+              "127.0.0.2": null,
+              "127.0.0.3": null
+            }
+          }
+        ],
+        "registered": false,
+        "reverse_application_packets": 0,
+        "session_error": "registration unavailable"
+      },
+      {
+        "registered_paths": [
+          "127.0.0.2",
+          "127.0.0.3"
+        ],
+        "error": null,
+        "packet_counts": {
+          "offered_data": 2830,
+          "data_forwarded": 2830,
+          "rexmit_offered": 454,
+          "rexmit_forwarded": 454
+        },
+        "observed_nak_control": 394,
+        "unique_sequences_observed_dropped": 0,
+        "unique_dropped_sequences_retransmitted_forwarded": 0,
+        "retransmit_recovery_seconds": {
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "phases": {
+          "127.0.0.2": {
+            "ordinary": {
+              "data_offered": 2136,
+              "data_dropped": 0,
+              "data_forwarded": 2136
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          },
+          "127.0.0.3": {
+            "ordinary": {
+              "data_offered": 694,
+              "data_dropped": 0,
+              "data_forwarded": 694
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          }
+        },
+        "windows": [
+          {
+            "name": "both_paths_down",
+            "start": 12,
+            "end": 31,
+            "cut_paths": [
+              "127.0.0.2",
+              "127.0.0.3"
+            ],
+            "first_media_after_restore_seconds": {
+              "127.0.0.2": 1.256,
+              "127.0.0.3": 1.266
+            }
+          }
+        ],
+        "registered": true,
+        "reverse_application_packets": 2,
+        "session_error": "ack failed: OSError"
+      },
+      {
+        "registered_paths": [
+          "127.0.0.2",
+          "127.0.0.3"
+        ],
+        "error": null,
+        "packet_counts": {
+          "offered_data": 42136,
+          "data_forwarded": 42136,
+          "rexmit_offered": 1194,
+          "rexmit_forwarded": 1194
+        },
+        "observed_nak_control": 1018,
+        "unique_sequences_observed_dropped": 0,
+        "unique_dropped_sequences_retransmitted_forwarded": 0,
+        "retransmit_recovery_seconds": {
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "phases": {
+          "127.0.0.2": {
+            "ordinary": {
+              "data_offered": 40806,
+              "data_dropped": 0,
+              "data_forwarded": 40806
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          },
+          "127.0.0.3": {
+            "ordinary": {
+              "data_offered": 1330,
+              "data_dropped": 0,
+              "data_forwarded": 1330
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          }
+        },
+        "windows": [
+          {
+            "name": "both_paths_down",
+            "start": 12,
+            "end": 31,
+            "cut_paths": [
+              "127.0.0.2",
+              "127.0.0.3"
+            ],
+            "first_media_after_restore_seconds": {
+              "127.0.0.2": 2.73,
+              "127.0.0.3": 2.74
+            }
+          }
+        ],
+        "registered": true,
+        "reverse_application_packets": 52,
+        "session_error": null
+      }
+    ],
+    "peak_segments": 21,
+    "peak_pending_bytes": 21765700,
+    "source_seconds": 65,
+    "playout_delay_s": 50,
+    "blackout_s": [
+      12,
+      31
+    ],
+    "rate_cap_bytes_s": 5202726,
+    "source_mean_bytes_s": 1040545,
+    "remaining_unacked": 0,
+    "released_segments": 65,
+    "max_release_late_s": 0.033,
+    "min_release_margin_s": 28.678,
+    "encoded_byte_exact": true,
+    "decoded_video_frames": 3250,
+    "decoded_audio_frames": 3048,
+    "frame_hash_and_pts_exact": true,
+    "elapsed_s": 114.407,
+    "last_outage_chunk_after_restore_s": 6.492,
+    "first_arrival_after_restore_s": 1.322,
+    "outage_media_datagrams_dropped": 2872,
+    "forward_media_by_path": {
+      "127.0.0.2": 50631,
+      "127.0.0.3": 4529
+    },
+    "reverse_application_packets": 65,
+    "received_av": {
+      "video_frames": 3250,
+      "audio_packets": 3048,
+      "pcm_samples": 3121152,
+      "pcm_sha256": "ad5c062bc576bcc4d5e505435ac120dc4b83e36bae1679cc0059459e89f85051",
+      "video_first_pts": 127920,
+      "audio_first_pts": 126000,
+      "video_last_pts": 5976120,
+      "audio_last_pts": 5976240,
+      "visual_marker_count": 65,
+      "audio_marker_count": 65,
+      "paired_interior_markers": 63,
+      "max_av_marker_offset_ms": 1.333,
+      "marker_pass": true
+    },
+    "av_exact": true
+  },
+  "negative": {
+    "sender_acked": 11,
+    "receiver_new": 11,
+    "duplicates": 0,
+    "ack_lost": 0,
+    "alarms": [
+      "PLAYOUT_GAP seq=11 deadline=21.000 actual=21.000"
+    ],
+    "sessions": [
+      {
+        "registered_paths": [
+          "127.0.0.2",
+          "127.0.0.3"
+        ],
+        "error": null,
+        "packet_counts": {
+          "offered_data": 13706,
+          "data_forwarded": 11076,
+          "rexmit_offered": 3695,
+          "rexmit_forwarded": 3695,
+          "data_dropped": 2630
+        },
+        "observed_nak_control": 738,
+        "unique_sequences_observed_dropped": 2630,
+        "unique_dropped_sequences_retransmitted_forwarded": 0,
+        "retransmit_recovery_seconds": {
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "phases": {
+          "127.0.0.2": {
+            "ordinary": {
+              "data_offered": 7978,
+              "data_dropped": 0,
+              "data_forwarded": 7978
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 2074,
+              "data_dropped": 2074,
+              "data_forwarded": 0
+            }
+          },
+          "127.0.0.3": {
+            "ordinary": {
+              "data_offered": 3098,
+              "data_dropped": 0,
+              "data_forwarded": 3098
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 556,
+              "data_dropped": 556,
+              "data_forwarded": 0
+            }
+          }
+        },
+        "windows": [
+          {
+            "name": "both_paths_down",
+            "start": 12,
+            "end": 31,
+            "cut_paths": [
+              "127.0.0.2",
+              "127.0.0.3"
+            ],
+            "first_media_after_restore_seconds": {
+              "127.0.0.2": null,
+              "127.0.0.3": null
+            }
+          }
+        ],
+        "registered": true,
+        "reverse_application_packets": 11,
+        "session_error": "ack failed: OSError"
+      },
+      {
+        "registered_paths": [],
+        "error": null,
+        "packet_counts": {},
+        "observed_nak_control": 0,
+        "unique_sequences_observed_dropped": 0,
+        "unique_dropped_sequences_retransmitted_forwarded": 0,
+        "retransmit_recovery_seconds": {
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "phases": {
+          "127.0.0.2": {
+            "ordinary": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          },
+          "127.0.0.3": {
+            "ordinary": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "registration": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            },
+            "both_paths_down": {
+              "data_offered": 0,
+              "data_dropped": 0,
+              "data_forwarded": 0
+            }
+          }
+        },
+        "windows": [
+          {
+            "name": "both_paths_down",
+            "start": 12,
+            "end": 31,
+            "cut_paths": [
+              "127.0.0.2",
+              "127.0.0.3"
+            ],
+            "first_media_after_restore_seconds": {
+              "127.0.0.2": null,
+              "127.0.0.3": null
+            }
+          }
+        ],
+        "registered": false,
+        "reverse_application_packets": 0,
+        "session_error": "registration unavailable"
+      }
+    ],
+    "peak_segments": 10,
+    "peak_pending_bytes": 10356732,
+    "source_seconds": 35,
+    "playout_delay_s": 10,
+    "blackout_s": [
+      12,
+      31
+    ],
+    "rate_cap_bytes_s": 5224842,
+    "source_mean_bytes_s": 1044968,
+    "remaining_unacked": 10,
+    "released_segments": 11,
+    "max_release_late_s": 0.032,
+    "min_release_margin_s": 7.655,
+    "encoded_byte_exact": false,
+    "decoded_video_frames": 550,
+    "decoded_audio_frames": 510,
+    "frame_hash_and_pts_exact": false,
+    "elapsed_s": 22.839,
+    "last_outage_chunk_after_restore_s": 0,
+    "first_arrival_after_restore_s": 0,
+    "outage_media_datagrams_dropped": 2630,
+    "forward_media_by_path": {
+      "127.0.0.2": 7978,
+      "127.0.0.3": 3098
+    },
+    "reverse_application_packets": 11,
+    "av_exact": false
+  },
+  "checks": {
+    "protected_av_continuity": true,
+    "inadequate_delay_alarm": true
+  },
+  "passed": true
+}
