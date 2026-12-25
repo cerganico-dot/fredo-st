@@ -1,0 +1,148 @@
+{
+  "scope": "1080p50 protected public WAN over one authenticated WireGuard tunnel; two logical SRTLA source paths, not distinct physical ISPs or SDI",
+  "expected_frames": 3250,
+  "clock_error_bound_s": 0.083,
+  "checks": {
+    "authenticated_public_endpoint_path": true,
+    "both_logical_routes": true,
+    "exact_ts_frames_audio_pts": true,
+    "all_acked_and_released": true,
+    "no_alarms": true,
+    "clean_decoder_and_receiver_shutdown": true,
+    "full_cut_observed": true,
+    "reconnected_and_caught_up": true,
+    "durable_ack_replay": true,
+    "margin_after_clock_bound": true
+  },
+  "passed": true,
+  "endpoint_reports": [
+    {
+      "role": "send",
+      "status": "media_endpoint_completed",
+      "stun_candidate": true,
+      "wg_handshake": true,
+      "media": {
+        "role": "send",
+        "alarms": [],
+        "sessions": 6,
+        "expected_frames": 3250,
+        "source": {
+          "bytes": 67626420,
+          "ts_sha256": "be54dfe166460562fe56b70b2ad585daff6be05fd42edc43a1e31541f222d6c6",
+          "frame_pts_sha256": "0b6ab73382a81ae74d36b9376d1af46c666ab15fb97a65936b6c9200fd64768a",
+          "decoded_video_frames": 3250,
+          "decoded_audio_frames": 3048,
+          "av": {
+            "video_frames": 3250,
+            "audio_packets": 3048,
+            "pcm_samples": 3121152,
+            "pcm_sha256": "ad5c062bc576bcc4d5e505435ac120dc4b83e36bae1679cc0059459e89f85051",
+            "video_first_pts": 127920,
+            "audio_first_pts": 126000,
+            "video_last_pts": 5976120,
+            "audio_last_pts": 5976240,
+            "visual_marker_count": 65,
+            "audio_marker_count": 65,
+            "paired_interior_markers": 63,
+            "max_av_marker_offset_ms": 1.333,
+            "marker_pass": true
+          }
+        },
+        "source_mean_bytes_s": 1040406,
+        "rate_cap_bytes_s": 5202032,
+        "sender_acked": 65,
+        "peak_segments": 21,
+        "peak_pending_bytes": 21701404,
+        "connection_failures": 4,
+        "clock_offset_bound_s": [
+          -0.012,
+          0.083
+        ],
+        "cut_start_s": 12.105,
+        "cut_end_s": 31.007,
+        "cut_egress_drops": 3972,
+        "cut_ingress_drops": 6,
+        "srtla_sender_stop_rc": [
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15
+        ],
+        "remaining_unacked": 0,
+        "elapsed_s": 66.008
+      },
+      "scope": "two hosted runner candidates; no physical ISP independence",
+      "distinct_runner_identity": true,
+      "peer_stun_candidate": true,
+      "distinct_stun_public_ipv4": true,
+      "first_authenticated_roundtrip_ms": 1.88,
+      "wg_encrypted_transfer_bytes": [
+        791404,
+        72929428
+      ],
+      "media_process_rc": 0
+    },
+    {
+      "role": "receive",
+      "status": "media_endpoint_completed",
+      "stun_candidate": true,
+      "wg_handshake": true,
+      "media": {
+        "role": "receive",
+        "alarms": [],
+        "sessions": 3,
+        "expected_frames": 3250,
+        "receiver_new": 65,
+        "duplicates": 1,
+        "ack_lost": 1,
+        "decoder_rc": 0,
+        "srtla_receiver_stop_rc": -15,
+        "logical_path_large_datagrams": [
+          26178,
+          26141
+        ],
+        "released_segments": 65,
+        "min_release_margin_s": 28.846,
+        "max_release_lateness_s": 0.026,
+        "cut_chunks_delivered": 20,
+        "last_cut_chunk_after_restore_s": 7.692,
+        "first_arrival_after_restore_s": 0.799,
+        "catchup_to_2_5s_s": 9.228,
+        "received": {
+          "bytes": 67626420,
+          "ts_sha256": "be54dfe166460562fe56b70b2ad585daff6be05fd42edc43a1e31541f222d6c6",
+          "frame_pts_sha256": "0b6ab73382a81ae74d36b9376d1af46c666ab15fb97a65936b6c9200fd64768a",
+          "decoded_video_frames": 3250,
+          "decoded_audio_frames": 3048,
+          "av": {
+            "video_frames": 3250,
+            "audio_packets": 3048,
+            "pcm_samples": 3121152,
+            "pcm_sha256": "ad5c062bc576bcc4d5e505435ac120dc4b83e36bae1679cc0059459e89f85051",
+            "video_first_pts": 127920,
+            "audio_first_pts": 126000,
+            "video_last_pts": 5976120,
+            "audio_last_pts": 5976240,
+            "visual_marker_count": 65,
+            "audio_marker_count": 65,
+            "paired_interior_markers": 63,
+            "max_av_marker_offset_ms": 1.333,
+            "marker_pass": true
+          }
+        }
+      },
+      "scope": "two hosted runner candidates; no physical ISP independence",
+      "distinct_runner_identity": true,
+      "peer_stun_candidate": true,
+      "distinct_stun_public_ipv4": true,
+      "first_authenticated_roundtrip_ms": 567,
+      "wg_encrypted_transfer_bytes": [
+        72926644,
+        792352
+      ],
+      "media_process_rc": 0
+    }
+  ]
+}
