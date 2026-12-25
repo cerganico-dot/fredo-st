@@ -28,7 +28,7 @@ class Wire:
     def dial(self,p,key):return self.sock(self.lib.fredo_dial(p,key))
 
 class SSocket:
-    def __init__(self,wire,fd):self.wire,self.fd=wire,fd;self.lock=threading.Lock();self.rbuf=b'';self.sseq=self.rseq=0
+    def __init__(self,wire,fd):self.wire,self.fd=wire,fd;self.lock=threading.Lock();self.rbuf=b'';self.sseq=self.rseq=0;self.rate=None;self.next_send=0.;self.pace_bytes=0;self.cancel=None
     def close(self):
         with self.lock:
             if self.fd>=0:
@@ -38,6 +38,16 @@ class SSocket:
         while data:
             payload=data[:1312]
             msg=struct.pack("!I",self.sseq)+payload
+            # Pace application messages in groups of 8 packets, not 1MiB bursts.
+            if self.rate:
+                if self.cancel and self.cancel():raise ConnectionError("pacing cancelled")
+                now=time.monotonic()
+                if now>self.next_send+.015:self.next_send=now
+                self.next_send+=len(payload)/self.rate
+                self.pace_bytes+=len(payload)
+                if self.pace_bytes>=8*1312:
+                    time.sleep(max(0,self.next_send-time.monotonic()))
+                    self.pace_bytes=0
             n=self.wire.lib.fredo_send(self.fd,msg,len(msg))
             if n!=len(msg):raise OSError(self.wire.err())
             self.sseq=(self.sseq+1)&0xffffffff
@@ -311,8 +321,10 @@ def case(root,wire,binaries,source,info,pts,ref,refmarker,delay,outage,rate,base
                     if not session.start():
                         stats["sessions"].append(session.close());session=None
                         stop_all.wait(.25);continue
+                    session.client.rate=mean_bytes*rate
+                    session.client.cancel=lambda: stop_all.is_set() or session.failed.is_set()
                     session.start_ack_reader(sender)
-                if stop_all.wait(len(row[4])/(mean_bytes*rate)):return
+                if stop_all.is_set():return
                 if session.failed.is_set():continue
                 try:
                     session.put(row)
@@ -360,7 +372,7 @@ def case(root,wire,binaries,source,info,pts,ref,refmarker,delay,outage,rate,base
     complete=out.exists() and out.stat().st_size==sum(size for _,size in info)
     byte_exact=complete and digestfile(out)==digestfile(source)
     stats.update({
-        "source_seconds":n,"playout_delay_s":delay,"blackout_s":list(outage),"rate_cap_bytes_s":round(mean_bytes*rate),
+        "pacing_mode":"8-message groups","source_seconds":n,"playout_delay_s":delay,"blackout_s":list(outage),"rate_cap_bytes_s":round(mean_bytes*rate),
         "source_mean_bytes_s":round(mean_bytes),"remaining_unacked":sender.usage()[0],
         "released_segments":len(timings),"max_release_late_s":round(max((x[2]-x[1] for x in timings),default=0),3),
         "min_release_margin_s":round(min((x[1]-x[3] for x in timings),default=0),3),
@@ -372,6 +384,7 @@ def case(root,wire,binaries,source,info,pts,ref,refmarker,delay,outage,rate,base
     stats["catchup_after_restore_s"]=next((round(v-outage[1],3) for k,v in sorted(arrivals.items()) if k+1>=outage[1] and v-(k+1)<=2.5),None)
     stats["max_arrival_lag_s"]=round(max((v-(k+1) for k,v in arrivals.items()),default=0),3)
     stats["last_arrival_lag_s"]=round(arrivals[max(arrivals)]-(max(arrivals)+1),3) if arrivals else None
+    stats["last_10_max_arrival_lag_s"]=round(max((arrivals[k]-(k+1) for k in sorted(arrivals)[-10:]),default=0),3)
     stats["remaining_unacked_bytes"]=sender.usage()[1]
     stats["retention_cap_bytes"]=sender.cap
     stats["wire_cap_bytes_s"]=round(mean_bytes*wire_factor)
