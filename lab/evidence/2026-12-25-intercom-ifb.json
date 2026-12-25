@@ -1,0 +1,210 @@
+{
+  "scope": "loopback, one computer, synthetic tone only; no WAN security certification",
+  "chromium": "134.0.6998.35",
+  "checks": [
+    {
+      "check": "missing token rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "wrong token rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "distinct device identity",
+      "status": "PASS"
+    },
+    {
+      "check": "cross-role peer lists",
+      "status": "PASS"
+    },
+    {
+      "check": "camera cannot initiate",
+      "status": "PASS"
+    },
+    {
+      "check": "sender spoof field rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB cannot be bidirectional",
+      "status": "PASS"
+    },
+    {
+      "check": "plain RTP rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "video/media injection rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "valid director IFB offer",
+      "status": "PASS"
+    },
+    {
+      "check": "unrelated camera sees no offer",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB offer delivered only to talent",
+      "status": "PASS"
+    },
+    {
+      "check": "unrelated device cannot answer",
+      "status": "PASS"
+    },
+    {
+      "check": "talent cannot send media",
+      "status": "PASS"
+    },
+    {
+      "check": "talent receive-only answer",
+      "status": "PASS"
+    },
+    {
+      "check": "replayed answer rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "answer delivered to director",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom DTLS connected",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom director RTP direction",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom remote RTP direction",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom remote received packets",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom director received packets",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom camera can transmit",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom director PTT off",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom camera PTT off",
+      "status": "PASS"
+    },
+    {
+      "check": "Intercom disconnect works",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB DTLS connected",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB director RTP direction",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB remote RTP direction",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB remote received packets",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB talent has no synthetic/local source",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB talent cannot PTT",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB director received no RTP audio",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB talent sent no RTP audio",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB director PTT off",
+      "status": "PASS"
+    },
+    {
+      "check": "IFB disconnect works",
+      "status": "PASS"
+    }
+  ],
+  "passed": 36,
+  "intercom": {
+    "director": {
+      "connection": "connected",
+      "dtls": "connected",
+      "codec": "Opus",
+      "received": 17,
+      "sent": 16,
+      "directions": [
+        "sendrecv"
+      ],
+      "transmitting": true,
+      "hasLocalTrack": true
+    },
+    "remote": {
+      "connection": "connected",
+      "dtls": "connected",
+      "codec": "Opus",
+      "received": 17,
+      "sent": 17,
+      "directions": [
+        "sendrecv"
+      ],
+      "transmitting": true,
+      "hasLocalTrack": true
+    }
+  },
+  "ifb": {
+    "director": {
+      "connection": "connected",
+      "dtls": "connected",
+      "codec": "Opus",
+      "received": 0,
+      "sent": 22,
+      "directions": [
+        "sendonly"
+      ],
+      "transmitting": true,
+      "hasLocalTrack": true
+    },
+    "remote": {
+      "connection": "connected",
+      "dtls": "connected",
+      "codec": "Opus",
+      "received": 22,
+      "sent": 0,
+      "directions": [
+        "recvonly"
+      ],
+      "transmitting": false,
+      "hasLocalTrack": false
+    }
+  },
+  "workflow": {
+    "run": 51812665103,
+    "job": 160181066109,
+    "artifact": 17859330789,
+    "verified_commit": "17d5afacdb3fd3b6602fe5c78068e9ce4a7b2060",
+    "timestamp_utc": "2026-12-25T16:13:51Z"
+  }
+}
