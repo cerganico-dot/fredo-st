@@ -39,6 +39,26 @@ Two Linux endpoints under the owner's control with real Internet access, WireGua
    Compare `source.digest` from sender to `received.digest` at receiver, check strict decode / exactly 500 frames, two logical path counters >10 and successful receiver close. Record measured tunnel RTT and actual ISP/endpoint setup separately; logical alias count does not establish independent ISPs. Delete test directories and ephemeral keys; remove namespace after test (`sudo ip netns delete fredowan`).
 6. To validate actual independent Starlink/5G links, bind each logical path via a separate authenticated WireGuard tunnel routed out its own physical interface / ISP, with independently reachable peer ports, then add controlled single-link interruptions and restoration. The current test does not prove that topology.
 
-## Current run
+## Verified public-Internet result (2026-12-25)
 
-Run 51827018088 submitted; outcome not yet verified. Await both endpoint reports and the comparison job. If no authenticated tunnel is established, record exact measured blocker and preserve failure summary.
+**PASS** — [run 51827225183](https://github.com/cerganico-dot/fredo-st/actions/runs/51827225183), verdict job 160227989498, artifact 17864432881. [Permanent sanitized JSON](evidence/2026-12-25-wan-direct-pass.json).
+
+| Measured gate | Result |
+|---|---|
+| Separate Linux kernel boot identities, salted for current run | distinct |
+| Globally-addressed STUN IPv4 candidates at both endpoints | distinct |
+| Authenticated WireGuard handshakes | both peers established |
+| First authenticated ping RTT | 101 ms sender / 338 ms receiver (startup observation, not steady-state median) |
+| Frame continuity on remote runner | 500/500 strict decoded frames; exact frame hash, normalized relative PTS and duration digest |
+| Both SRTLA sender aliases carry actual media-size UDP | 1,998 and 2,144 large datagrams observed at receiver |
+| WireGuard transfer counters | sender 180,268 received / 6,128,180 sent bytes, receiver 6,128,180 received / 180,416 sent bytes |
+| Receiver process / comparison | 0 / PASS |
+| Sender process exit | 251 reported, after finite receiver session; no strict sender-zero claim |
+
+The first attempt [run 51827018088](https://github.com/cerganico-dot/fredo-st/actions/runs/51827018088) obtained STUN candidates and exchanged RSA envelopes, but its conservative hostname-only identity guard rejected both generic runner hostnames before any WireGuard connection. [First failure preserved](evidence/2026-12-25-wan-first-guard.json). The second attempt improved that guard with a salted kernel boot identity and explicit distinct public IPv4 check before the encrypted media validation. It did not remove security or frame-integrity gates.
+
+**What is proven:** genuine public UDP Internet connectivity between two independently identified hosted-runner endpoints, authenticated tunnel, real SRTLA + encrypted SRT synthetic video, remote exact decoded frames, two logical sender paths inside the tunnel.
+
+**What is not proven:** physical independent WAN uplinks, Starlink/5G, HD or longer endurance on these Internet endpoints, forced outage/reconnect across Internet, glass-to-glass latency, stable production address or production-supported receiving software. No private material, keys, raw media or actual public addresses were retained.
+
+Next: run a real WAN link fault and restoration scenario, then separate two WireGuard outer tunnels per endpoint and bind them to physically different ISPs for actual link diversity. Preserve the existing loopback HD qualification separately.
