@@ -139,7 +139,8 @@ class Session:
         self.relay=AVRelay(base+1,base+2,"dual",clock,windows)
         self.key=secrets.token_hex(20).encode()
         self.listen=self.client=self.server=None
-        self.tx=self.rx=self.thread=None
+        self.tx=self.rx=self.thread=self.ack_thread=None
+        self.pending={};self.pending_lock=threading.Lock();self.failed=threading.Event();self.last_sent=-1
         self.logs=[];self.reason=None;self.registered=False
         self.stopping=False
     def start(self):
@@ -181,18 +182,40 @@ class Session:
                 with self.lock:self.stats["alarms"].append("protocol rejected: "+str(exc))
         finally:
             if self.server:self.server.close()
+    def pending_count(self):
+        with self.pending_lock:return len(self.pending)
+    def start_ack_reader(self,sender):
+        def read_acks():
+            try:
+                while not self.stopping:
+                    if not self.pending_count():
+                        time.sleep(.01);continue
+                    ack=get_json(self.client)
+                    with self.pending_lock:
+                        seq=min(self.pending);digest=self.pending[seq]
+                        if ack!={"seq":seq,"sha256":digest,"status":"ok"}:raise ValueError("bad ACK")
+                        # Remove from sender only after verified durable receiver ACK.
+                        sender.acknowledge(seq,digest)
+                        del self.pending[seq]
+                    with self.lock:self.stats["sender_acked"]+=1
+            except (OSError,ConnectionError,ValueError) as exc:
+                if not self.stopping:
+                    self.reason="ack failed: "+type(exc).__name__
+                    self.failed.set()
+        self.ack_thread=threading.Thread(target=read_acks,daemon=True);self.ack_thread.start()
     def put(self,row):
         seq,pts,dur,digest,data,_=row
+        with self.pending_lock:
+            self.pending[seq]=digest;self.last_sent=seq
         put_json(self.client,{"seq":seq,"pts":pts,"duration":dur,"sha256":digest,"size":len(data)})
         self.client.sendall(data)
-        ack=get_json(self.client)
-        if ack!={"seq":seq,"sha256":digest,"status":"ok"}:raise ValueError("bad ACK")
     def close(self):
         self.stopping=True
         for s in (self.client,self.server,self.listen):
             if s:s.close()
         stop(self.tx);stop(self.rx)
         if self.thread:self.thread.join(5)
+        if self.ack_thread:self.ack_thread.join(5)
         self.relay.stop_event.set();self.relay.join(3)
         for f in self.logs:f.close()
         out=self.relay.summary()
@@ -240,9 +263,15 @@ def case(root,wire,binaries,source,info,pts,ref,refmarker,delay,outage,rate,base
         session=None;attempt=0
         try:
             while not stop_all.is_set():
-                row=sender.next_pending()
+                if session and session.failed.is_set():
+                    stats["sessions"].append(session.close());session=None
+                    stop_all.wait(.25);continue
+                if session and session.pending_count()>=12:
+                    stop_all.wait(.025);continue
+                with sender.connect() as c:
+                    row=c.execute("SELECT seq,pts,duration,hash,body,arrival FROM media WHERE seq>? ORDER BY seq LIMIT 1",(session.last_sent if session else -1,)).fetchone()
                 if row is None:
-                    if elapsed()>n+1:return
+                    if elapsed()>n+1 and sender.usage()[0]==0:return
                     stop_all.wait(.03);continue
                 if not session:
                     attempt+=1
@@ -251,11 +280,11 @@ def case(root,wire,binaries,source,info,pts,ref,refmarker,delay,outage,rate,base
                     if not session.start():
                         stats["sessions"].append(session.close());session=None
                         stop_all.wait(.25);continue
+                    session.start_ack_reader(sender)
                 if stop_all.wait(len(row[4])/(mean_bytes*rate)):return
+                if session.failed.is_set():continue
                 try:
                     session.put(row)
-                    sender.acknowledge(row[0],row[3])
-                    with lock:stats["sender_acked"]+=1
                 except (OSError,ValueError,ConnectionError):
                     stats["sessions"].append(session.close());session=None
                     stop_all.wait(.25)
