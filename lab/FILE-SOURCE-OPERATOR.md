@@ -60,3 +60,25 @@ python3 lab/file_source_trial.py send --work ./tx-01 --manifest ./trial-ref/mani
 Baseline por ruta: mismas dos órdenes, nuevo workdir y nuevo START, emisor con solo `--path IP_STARLINK`, repetir después con solo 4G. Comparar logs SRTLA + `routes.json`, `sender-summary.json`, `receiver-summary.json`: cantidad de ACK, bytes en cola, alarma de gap, integridad, demora de llegada, margen y demora de liberación; no presumir uso simultáneo solo por haber registrado IPs. Para certificar tráfico por NIC medir contadores por interfaz propios (por ejemplo `ip -s link show dev INTERFAZ` antes/después) en interfaz aislada, o capturar exclusivamente estadísticas del tráfico hacia IP/UDP receptor. No guardar paquetes reales ni publicar contenido/IPs. Mirar resultado al terminar: `ffplay ./rx-01/received.ts` (archivo recuperado, no salida live). Para desacoplar telemetría de contenido, compartir únicamente las métricas sanitizadas y las conclusiones; no la clave ni medios.
 
 **Gate físico inicial:** igualdad exacta TS/frames/audio+PTS con referencia, 0 gaps, todos segmentos ACK, 0 pendientes, margen >=5s, último atraso de llegada <=2.5s, reloj sincronizado, evidencia de ruta. Para test interrupción real, preferir video 80s, D35 y 19s corte ambas rutas, 6s de una, con operador autorizado en la red de prueba fuera de producción y sin desconectar el canal de administración. Registrar hora real de inicio/restauración de cada corte y verificar métricas. Si no cumple, no subir a 30 minutos ni marcar listo. Capacidad sostenida < tasa fuente significa alarma; 35s de buffer no crea ancho de banda. Probar primer enlace individual, segundo, dual, caída de cada uno, ambas, y retención limitada con una decisión de abortar. No imponer un corte a una conexión que el operador necesite. Finalizar `unset FREDO_TRIAL_KEY`; conservar archivos únicamente según política de prueba. No publicar puertos ni operar en producción.
+
+## Resultado automatizado verificado 25/12/2026
+
+Linux Ubuntu 24.04 CI gratuito, namespace sin Internet durante el envío, fuente MP4 generada sintética y silenciosa, normalizada a HD 1080p50 AAC estéreo. **Dos procesos separados** invocando exactamente el CLI de operador; una dirección fuente y dos direcciones loopback. No prueba uso simultáneo de dos NIC físicas, interrupciones ni WAN.
+
+[Run 51847410408](https://github.com/cerganico-dot/fredo-st/actions/runs/51847410408), job 160292052554, commit 19944e71320cff3c618ac4daa47a64d5e30968de, artifact 17873095240, [resumen verificado](evidence/2026-12-25-file-source-operator.json). **PASS 2/2.**
+
+| Métrica | Una dirección loopback | Dos direcciones loopback |
+|---|---:|---:|
+| Cuadros 1080p50 | 500/500 | 500/500 |
+| Audio frames/packets | 470/470 | 470/470 |
+| Muestras PCM por canal | 481.280 exactas | 481.280 exactas |
+| SHA TS / hash frames, audio y PTS | idénticos | idénticos |
+| ACK duraderos | 10/10 | 10/10 |
+| Pendientes/alarma | 0/ninguna | 0/ninguna |
+| D fijo | 15s | 15s |
+| Margen mínimo | 13.199s | 13.328s |
+| Atraso de llegada final | 0.603s | 0.602s |
+| Máxima tardanza de liberación | 1ms | 2ms |
+| Cola máxima | 1.0998MB | 1.0998MB |
+
+El primer run 51847124493 también aprobó integridad 2/2; el segundo añadió el gate de margen mínimo >=5s, atraso final <=2.5s, y conteo PCM explícito. Los alarms de continuidad y rechazo de capacidad están separados: si el TS termina exacto pero el margen/atraso no alcanza el criterio, el CLI devuelve error de admisión (no borra ni disfraza resultado). La anterior prueba de capacidad 80s sí incluyó cortes, recuperación y retención; no trasladar automáticamente a estas pruebas de endpoints físicos. No se usó la PC de Fran, no se usó SDI ni se abrió acceso público.
