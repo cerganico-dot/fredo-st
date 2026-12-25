@@ -67,12 +67,23 @@ def login(page,base,identifier,config):
     page.locator("#login").click()
     page.wait_for_function("document.querySelector('#status').textContent==='Autorizado, listo'",timeout=10000)
 
+def wait_metrics(page,condition,timeout):
+    # Use explicitly awaited snapshots instead of evaluating an async predicate in wait_for_function.
+    deadline=time.monotonic()+timeout
+    latest=None
+    while time.monotonic()<deadline:
+        latest=page.evaluate("labSnapshot()")
+        if latest and condition(latest):
+            return latest
+        page.wait_for_timeout(150)
+    status=page.locator("#status").inner_text()
+    raise AssertionError(f"WebRTC metrics timeout: status={status!r}, snapshot={latest!r}")
+
 def await_connection(page):
-    page.wait_for_function("async()=>{const s=await labSnapshot();return s&&s.connection==='connected'&&s.dtls==='connected'}",timeout=30000)
+    return wait_metrics(page,lambda s:s["connection"]=="connected" and s["dtls"]=="connected",30)
 
 def metrics(page,min_in,min_out):
-    page.wait_for_function("async ([a,b])=>{const s=await labSnapshot();return s&&s.received>=a&&s.sent>=b}", arg=[min_in,min_out], timeout=20000)
-    return page.evaluate("labSnapshot()")
+    return wait_metrics(page,lambda s:s["received"]>=min_in and s["sent"]>=min_out,20)
 
 def browser_pair(browser,peer,ifb):
     config=devices()
@@ -121,7 +132,7 @@ def main():
         ifb=browser_pair(browser,"talent-01",True)
         version=browser.version
         browser.close()
-    report={" scope":"loopback, one computer, synthetic tone only; no WAN security certification",
+    report={"scope":"loopback, one computer, synthetic tone only; no WAN security certification",
             "chromium":version,"checks":results,"passed":len(results),"intercom":intercom,"ifb":ifb}
     output=Path("intercom-results.json");output.write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
