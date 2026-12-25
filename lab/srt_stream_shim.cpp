@@ -7,11 +7,20 @@
 #include <syslog.h>
 
 static int options(SRTSOCKET s, const char* key){
-    SRT_TRANSTYPE mode=SRTT_FILE;
+    SRT_TRANSTYPE mode=SRTT_LIVE;
     bool no=false, yes=true;
-    int keylen=32, connectms=2000, ioms=3500, idlems=3500;
+    int keylen=32, connectms=2000, ioms=12000, idlems=4000, payload=1316, reorder=64;
+    int64_t maxbw=20*1024*1024;
+    struct linger no_linger{0,0};
     if(srt_setsockflag(s,SRTO_TRANSTYPE,&mode,sizeof(mode))<0 ||
-       srt_setsockflag(s,SRTO_MESSAGEAPI,&no,sizeof(no))<0 ||
+       srt_setsockflag(s,SRTO_MESSAGEAPI,&yes,sizeof(yes))<0 ||
+       srt_setsockflag(s,SRTO_TSBPDMODE,&no,sizeof(no))<0 ||
+       srt_setsockflag(s,SRTO_TLPKTDROP,&no,sizeof(no))<0 ||
+       srt_setsockflag(s,SRTO_NAKREPORT,&yes,sizeof(yes))<0 ||
+       srt_setsockflag(s,SRTO_PAYLOADSIZE,&payload,sizeof(payload))<0 ||
+       srt_setsockflag(s,SRTO_LOSSMAXTTL,&reorder,sizeof(reorder))<0 ||
+       srt_setsockflag(s,SRTO_MAXBW,&maxbw,sizeof(maxbw))<0 ||
+       srt_setsockflag(s,SRTO_LINGER,&no_linger,sizeof(no_linger))<0 ||
        srt_setsockflag(s,SRTO_CONNTIMEO,&connectms,sizeof(connectms))<0 ||
        srt_setsockflag(s,SRTO_RCVTIMEO,&ioms,sizeof(ioms))<0 ||
        srt_setsockflag(s,SRTO_SNDTIMEO,&ioms,sizeof(ioms))<0 ||
@@ -49,13 +58,13 @@ int fredo_accept(int s){
     sockaddr_in a{};int n=sizeof(a);
     auto c=srt_accept(s,reinterpret_cast<sockaddr*>(&a),&n);
     if(c==SRT_INVALID_SOCK)return -1;
-    int ioms=3500;
+    int ioms=12000;
     if(srt_setsockflag(c,SRTO_RCVTIMEO,&ioms,sizeof(ioms))<0 ||
        srt_setsockflag(c,SRTO_SNDTIMEO,&ioms,sizeof(ioms))<0){srt_close(c);return -1;}
     return c;
 }
-int fredo_send(int s,const char* buf,int n){return srt_send(s,buf,n);}
-int fredo_recv(int s,char* buf,int n){return srt_recv(s,buf,n);}
+int fredo_send(int s,const char* buf,int n){return srt_sendmsg(s,buf,n,-1,true);}
+int fredo_recv(int s,char* buf,int n){return srt_recvmsg(s,buf,n);}
 int fredo_close(int s){return srt_close(s);}
 int fredo_state(int s){return (int)srt_getsockstate(s);}
 const char* fredo_error(){return srt_getlasterror_str();}
