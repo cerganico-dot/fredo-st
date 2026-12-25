@@ -1,0 +1,30 @@
+name: Fredo delayed contribution continuity
+on:
+  push:
+    branches: ['lab/lossless-delayed-playout-20261225']
+    paths: ['lab/lossless_spool.py','.github/workflows/lossless-delayed.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  continuity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 1
+      - name: Run real-time delayed contribution test and negative controls
+        run: python3 lab/lossless_spool.py --duration 100 --output lossless-summary.json
+      - name: Archive aggregate verdict only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lossless-delayed-summary
+          path: lossless-summary.json
+          if-no-files-found: warn
+          retention-days: 7
