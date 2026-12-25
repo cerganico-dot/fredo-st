@@ -4,7 +4,7 @@ Separate from low-latency SRT Live mode; loopback-only lab, never production.
 """
 from __future__ import annotations
 import argparse, array, concurrent.futures, ctypes, hashlib, json, pathlib
-import secrets, struct, subprocess as sp, tempfile, threading, time
+import secrets, struct, shutil, subprocess as sp, tempfile, threading, time
 from lossless_spool import Journal, CapacityError, sha, put_json, get_json, recvn, TIMESCALE, MAX_PAYLOAD, unit_checks
 from srtla_resilience import UPSTREAM, PATHS, ready, stop, data_packet
 from srtla_soak import ExperimentClock, MeasuredRelay
@@ -88,28 +88,46 @@ def marker_measure(path, duration, fps):
     assert streams["video"]["time_base"]==streams["audio"]["time_base"]=="1/90000"
     assert all(q["pts"]-p["pts"]==TIMESCALE//fps for p,q in zip(v,v[1:]))
     assert all(q["pts"]-p["pts"]==1920 for p,q in zip(a,a[1:]))
-    pixels=run(["ffmpeg","-v","error","-xerror","-i",str(path),"-map","0:v:0","-vf","crop=16:16:8:8,format=gray","-fps_mode","passthrough","-f","rawvideo","-"],True)
-    pcm=run(["ffmpeg","-v","error","-xerror","-i",str(path),"-map","0:a:0","-ac","1","-ar","48000","-f","s16le","-"],True)
-    samples=array.array("h");samples.frombytes(pcm)
-    if __import__("sys").byteorder!="little":samples.byteswap()
-    vm=[];am=[];last=False
-    for i in range(len(pixels)//256):
-        bright=sum(pixels[i*256:(i+1)*256])/256>210
-        if bright and not last:vm.append(v[0]["pts"]/TIMESCALE+i/fps)
+    vm=[];am=[]
+    def stream_records(args,record_size,consume):
+        # Bound memory: stream decoded marker samples, never hold full HD
+        # decoded frames or 30-minute audio in Python.
+        with tempfile.TemporaryFile() as err:
+            proc=sp.Popen(args,stdout=sp.PIPE,stderr=err)
+            idx=0
+            try:
+                while block:=proc.stdout.read(record_size):
+                    consume(idx,block);idx+=len(block)
+                if proc.wait()!=0:
+                    err.seek(0);raise RuntimeError("marker decode: "+err.read().decode(errors="replace")[-1500:])
+            finally:
+                if proc.poll() is None:proc.kill();proc.wait()
+        return idx
+    last=False
+    def visual(idx,block):
+        nonlocal last
+        assert len(block)==256
+        bright=sum(block)/256>210
+        if bright and not last:vm.append(v[0]["pts"]/TIMESCALE+idx/256/fps)
         last=bright
-    # Pulse onset from 5-ms energy/peak blocks; pair nearest events, dropping
-    # startup/end for encoder priming. Independent from packet equality.
-    last=-1.0
-    for i in range(0,len(samples)-239,240):
-        if max(abs(x) for x in samples[i:i+240])>6000:
-            t=a[0]["pts"]/TIMESCALE+i/48000
-            if t-last>.25:am.append(t)
-            last=t
+    stream_records(["ffmpeg","-v","error","-xerror","-i",str(path),"-map","0:v:0","-vf","crop=16:16:8:8,format=gray","-fps_mode","passthrough","-f","rawvideo","-"],256,visual)
+    last_t=-1.0;pcm_digest=hashlib.sha256()
+    def audio(idx,block):
+        nonlocal last_t
+        assert len(block)%2==0
+        pcm_digest.update(block)
+        samples=array.array("h");samples.frombytes(block)
+        if __import__("sys").byteorder!="little":samples.byteswap()
+        if max((abs(x) for x in samples),default=0)>6000:
+            t=a[0]["pts"]/TIMESCALE+idx/2/48000
+            if t-last_t>.25:am.append(t)
+            last_t=t
+    pcm_bytes=stream_records(["ffmpeg","-v","error","-xerror","-i",str(path),"-map","0:a:0","-ac","1","-ar","48000","-f","s16le","-"],480,audio)
     pairs=[]
     for t in vm[1:-1]:
         if am:pairs.append(min(abs(t-u) for u in am))
-    return {"video_frames":len(v),"audio_packets":len(a),"pcm_samples":len(samples),
-            "pcm_sha256":sha(pcm),"video_first_pts":v[0]["pts"],"audio_first_pts":a[0]["pts"],
+    return {"video_frames":len(v),"audio_packets":len(a),"pcm_samples":pcm_bytes//2,
+            "pcm_sha256":pcm_digest.hexdigest(),"video_first_pts":v[0]["pts"],"audio_first_pts":a[0]["pts"],
             "video_last_pts":v[-1]["pts"],"audio_last_pts":a[-1]["pts"],
             "visual_marker_count":len(vm),"audio_marker_count":len(am),
             "paired_interior_markers":len(pairs),
@@ -144,7 +162,7 @@ class Session:
         self.root,self.wire,self.binaries,self.clock,self.windows,self.base=root,wire,binaries,clock,windows,base
         self.receiver,self.on_ack,self.stats,self.lock=receiver,on_ack,stats,lock
         root.mkdir()
-        self.relay=AVRelay(base+1,base+2,"dual",clock,windows)
+        self.relay=AVRelay(base+1,base+2,"soak" if len(windows)>1 else "dual",clock,windows)
         self.key=secrets.token_hex(20).encode()
         self.listen=self.client=self.server=None
         self.tx=self.rx=self.thread=self.ack_thread=None
@@ -239,7 +257,11 @@ def case(root,wire,binaries,source,info,pts,ref,refmarker,delay,outage,rate,base
     clock=ExperimentClock();clock.zero=time.monotonic()+.5
     elapsed=lambda:clock.elapsed(time.monotonic())
     windows=[("both_paths_down",outage[0],outage[1],PATHS)]
-    n=len(info);mean_bytes=sum(size for _,size in info)/n
+    n=len(info)
+    if n>=1800 and not short_negative:
+        windows += [(f"both_paths_down_{i+2}",at,at+19,PATHS) for i,at in enumerate((300,650,1050,1450))]
+        windows += [(f"single_cut_{i+1}",at,at+8,(PATHS[i%2],)) for i,at in enumerate((120,475,850,1250,1680))]
+    mean_bytes=sum(size for _,size in info)/n
     def alarm(x):
         with lock:stats["alarms"].append(x)
     def wait(t):
@@ -346,7 +368,15 @@ def case(root,wire,binaries,source,info,pts,ref,refmarker,delay,outage,rate,base
         "last_outage_chunk_after_restore_s":round(max((v for k,v in arrivals.items() if outage[0]<=k+1<=outage[1]),default=outage[1])-outage[1],3),
         "first_arrival_after_restore_s":round(min((v for v in arrivals.values() if v>=outage[1]),default=outage[1])-outage[1],3),
     })
-    stats["outage_media_datagrams_dropped"]=sum(s["phases"][p]["both_paths_down"]["data_dropped"] for s in stats["sessions"] for p in PATHS)
+    stats["outage_media_datagrams_dropped"]=sum(s["phases"][p][name]["data_dropped"] for s in stats["sessions"] for p in PATHS for name,_,_,_ in windows if name.startswith("both_paths_down"))
+    stats["fault_windows"]=[]
+    for name,begin,end,cut in windows:
+        next_begin=min((start for _,start,_,_ in windows if start>end),default=n)
+        captured=[v for k,v in arrivals.items() if begin<=k+1<=end]
+        catchup=[v for k,v in arrivals.items() if end<k+1<next_begin and v-k-1<=2.5]
+        dropped=sum(q["phases"][p][name]["data_dropped"] for q in stats["sessions"] for p in cut)
+        surviving=sum(q["phases"][p][name]["data_forwarded"] for q in stats["sessions"] for p in PATHS if p not in cut)
+        stats["fault_windows"].append({"name":name,"start_s":begin,"end_s":end,"cut_paths":list(cut),"media_dropped":dropped,"surviving_media_forwarded":surviving,"captured_during_cut_delivered":len(captured),"last_cut_chunk_after_restore_s":round(max(captured)-end,3) if captured else None,"catchup_to_arrival_lag_2_5s_after_restore_s":round(min(catchup)-end,3) if catchup else None})
     stats["forward_media_by_path"]={p:sum(s["phases"][p][phase]["data_forwarded"] for s in stats["sessions"] for phase in s["phases"][p]) for p in PATHS}
     stats["reverse_application_packets"]=sum(s["reverse_application_packets"] for s in stats["sessions"])
     if not short_negative and byte_exact:
@@ -358,9 +388,9 @@ def case(root,wire,binaries,source,info,pts,ref,refmarker,delay,outage,rate,base
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--srtla-dir",required=True);ap.add_argument("--shim",required=True)
     ap.add_argument("--output",default="srtla-av-summary.json");ap.add_argument("--duration",type=int,default=65)
-    ap.add_argument("--hd",action="store_true");args=ap.parse_args()
+    ap.add_argument("--hd",action="store_true");ap.add_argument("--long-qualification",action="store_true");args=ap.parse_args()
     assert 55<=args.duration<=1800
-    if args.hd and args.duration>120:raise SystemExit("long HD requires streaming marker/QC and disk-retirement qualification")
+    if args.duration>120 and not (args.hd and args.duration==1800 and args.long_qualification):raise SystemExit("long qualification requires explicit 1800-second HD flag")
     fps=50 if args.hd else 25;w,h,br=(1920,1080,"8M") if args.hd else (320,180,"500k")
     binaries=pathlib.Path(args.srtla_dir).resolve()
     assert run(["git","-C",str(binaries),"rev-parse","HEAD"]).strip()==UPSTREAM
@@ -368,14 +398,20 @@ def main():
     wire=Wire(pathlib.Path(args.shim).resolve())
     try:
         with tempfile.TemporaryDirectory(prefix="fredo-av-integration-") as td:
-            root=pathlib.Path(td);source,info,pts,ref,marker=generate(root,args.duration,w,h,fps,br)
+            root=pathlib.Path(td)
+            if args.long_qualification and shutil.disk_usage(root).free<9*1024**3:raise SystemExit("insufficient temporary disk: 9 GiB free required")
+            source,info,pts,ref,marker=generate(root,args.duration,w,h,fps,br)
+            if args.long_qualification and shutil.disk_usage(root).free<2.6*source.stat().st_size+1024**3:raise SystemExit("insufficient disk for receiver journal, output and margin")
+            print("A/V reference validated; starting real-time transport",flush=True)
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
                 good=pool.submit(case,root/"positive",wire,binaries,source,info,pts,ref,marker,50,(12,31),5.0,21000,True,fps)
                 bad=pool.submit(case,root/"negative",wire,binaries,source,info[:35],pts,ref,marker,10,(12,31),5.0,22000,False,fps,True)
                 neg,positive=bad.result(),good.result()
             ok=(not positive["alarms"] and positive["encoded_byte_exact"] and positive["frame_hash_and_pts_exact"] and positive["av_exact"] and positive["sender_acked"]==args.duration and positive["remaining_unacked"]==0 and positive["outage_media_datagrams_dropped"]>0 and positive["ack_lost"]==1 and positive["duplicates"]>=1 and positive["reverse_application_packets"]>0 and all(v>0 for v in positive["forward_media_by_path"].values()))
+            if args.long_qualification:
+                ok=ok and positive["min_release_margin_s"]>=5 and all(x["media_dropped"]>0 and x["catchup_to_arrival_lag_2_5s_after_restore_s"] is not None for x in positive["fault_windows"] if x["name"].startswith("both_paths_down"))
             nok=any("PLAYOUT_GAP" in x for x in neg["alarms"]) and neg["released_segments"]>0 and neg["outage_media_datagrams_dropped"]>0 and not neg["encoded_byte_exact"]
-            report={"scope":"encrypted SRT Live Message mode with app sequence framing and no late drop over actual SRTLA two emulated loopback routes; protected delayed mode, not instantaneous live SDI/WAN","upstream":UPSTREAM,"fps":fps,"resolution":[w,h],"source_av":marker,"positive":positive,"negative":neg,"checks":{"protected_av_continuity":bool(ok),"inadequate_delay_alarm":bool(nok)},"passed":bool(ok and nok)}
+            report={"scope":"encrypted SRT Live Message mode with app sequence framing and no late drop over actual SRTLA two emulated loopback routes; protected delayed mode, not instantaneous live SDI/WAN","upstream":UPSTREAM,"fps":fps,"resolution":[w,h],"source_av":marker,"positive":positive,"negative":neg,"long_qualification":args.long_qualification,"checks":{"protected_av_continuity":bool(ok),"inadequate_delay_alarm":bool(nok)},"passed":bool(ok and nok)}
             pathlib.Path(args.output).write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2),flush=True)
             return 0 if report["passed"] else 1
     finally:wire.lib.fredo_cleanup()
