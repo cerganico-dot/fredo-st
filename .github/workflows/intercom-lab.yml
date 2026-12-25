@@ -1,0 +1,32 @@
+name: Intercom and IFB local WebRTC lab
+on:
+  push:
+    branches:
+      - lab/intercom-ifb-20261225
+    paths:
+      - 'intercom/**'
+      - '.github/workflows/intercom-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Test real browser intercom, IFB and signaling gates
+        run: python intercom/acceptance.py
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: intercom-lab-results
+          path: intercom-results.json
+          retention-days: 7
