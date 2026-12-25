@@ -1,0 +1,111 @@
+{
+  "scope": "Two separate file-source SRTLA endpoints in Linux namespace, loopback; synthetic silent fixture, no WAN/SDI; one then two source addresses",
+  "verified": {
+    "run": 51847410408,
+    "job": 160292052554,
+    "artifact": 17873095240,
+    "commit": "19944e71320cff3c618ac4daa47a64d5e30968de"
+  },
+  "single": {
+    "sender": {
+      "sender_acked": 10,
+      "alarms": [],
+      "peak_bytes": 1099800,
+      "connect_attempts": 1,
+      "pending_segments": 0,
+      "pending_bytes": 0,
+      "passed": true,
+      "trial_id": "a68beda43763e438a1c2189c7099ce0e"
+    },
+    "receiver": {
+      "alarms": [],
+      "new": 10,
+      "duplicates": 0,
+      "released": 10,
+      "trial_id": "a68beda43763e438a1c2189c7099ce0e",
+      "received_qc": {
+        "ts_sha256": "638a764a93defbbea01951f77afaae3db1419cf8294ffc5c976be363f1ffc23e",
+        "streams": {
+          "0": {
+            "count": 500,
+            "sha256": "2708f07e0656a56a5e9bc3c6ff9980637a82ebb55c42f24b1d879861f892d4fd"
+          },
+          "1": {
+            "count": 470,
+            "sha256": "c09110f57d11c1a4cbf3b5216a809fd4ca66371cd9a4f5e82caa8f0239ad8b61",
+            "pcm_samples_per_channel": 481280
+          },
+          "packet_video": {
+            "count": 500,
+            "first_pts": 127920,
+            "last_pts": 1026120,
+            "pts_sha256": "f6a32d9380fbf07efafaebcf5cb421c862a9e7d13b901c3e1749fa39b9c9eadb"
+          },
+          "packet_audio": {
+            "count": 470,
+            "first_pts": 126000,
+            "last_pts": 1026480,
+            "pts_sha256": "2491da5fd0680da589135aacd8986d11e6d0db4bb540537e6d9840a01749dc72"
+          }
+        }
+      },
+      "exact": true,
+      "continuity_passed": true,
+      "min_release_margin_s": 13.199,
+      "last_arrival_lag_s": 0.6033582396759058,
+      "max_release_late_s": 0.001,
+      "passed": true
+    }
+  },
+  "dual": {
+    "sender": {
+      "sender_acked": 10,
+      "alarms": [],
+      "peak_bytes": 1099800,
+      "connect_attempts": 1,
+      "pending_segments": 0,
+      "pending_bytes": 0,
+      "passed": true,
+      "trial_id": "a68beda43763e438a1c2189c7099ce0e"
+    },
+    "receiver": {
+      "alarms": [],
+      "new": 10,
+      "duplicates": 0,
+      "released": 10,
+      "trial_id": "a68beda43763e438a1c2189c7099ce0e",
+      "received_qc": {
+        "ts_sha256": "638a764a93defbbea01951f77afaae3db1419cf8294ffc5c976be363f1ffc23e",
+        "streams": {
+          "0": {
+            "count": 500,
+            "sha256": "2708f07e0656a56a5e9bc3c6ff9980637a82ebb55c42f24b1d879861f892d4fd"
+          },
+          "1": {
+            "count": 470,
+            "sha256": "c09110f57d11c1a4cbf3b5216a809fd4ca66371cd9a4f5e82caa8f0239ad8b61",
+            "pcm_samples_per_channel": 481280
+          },
+          "packet_video": {
+            "count": 500,
+            "first_pts": 127920,
+            "last_pts": 1026120,
+            "pts_sha256": "f6a32d9380fbf07efafaebcf5cb421c862a9e7d13b901c3e1749fa39b9c9eadb"
+          },
+          "packet_audio": {
+            "count": 470,
+            "first_pts": 126000,
+            "last_pts": 1026480,
+            "pts_sha256": "2491da5fd0680da589135aacd8986d11e6d0db4bb540537e6d9840a01749dc72"
+          }
+        }
+      },
+      "exact": true,
+      "continuity_passed": true,
+      "min_release_margin_s": 13.328,
+      "last_arrival_lag_s": 0.602372737094484,
+      "max_release_late_s": 0.002,
+      "passed": true
+    }
+  }
+}
