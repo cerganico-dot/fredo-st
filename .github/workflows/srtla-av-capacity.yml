@@ -1,0 +1,40 @@
+name: Fredo SRTLA HD 1080p50 protected constrained capacity gate
+on:
+  push:
+    branches: ['lab/srtla-av-capacity-20261225']
+    paths: ['lab/srtla_av_capacity.py','lab/srt_stream_shim.cpp','.github/workflows/srtla-av-capacity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install free lab dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg iproute2 build-essential util-linux libsrt-gnutls-dev libgnutls28-dev nettle-dev pkg-config
+          ffmpeg -version | head -n 1
+          pkg-config --modversion srt
+      - name: Build upstream SRTLA and SRT stream adapter
+        run: |
+          git clone --no-checkout https://github.com/BELABOX/srtla.git "$RUNNER_TEMP/srtla"
+          git -C "$RUNNER_TEMP/srtla" checkout --detach 37862da3d0c13b46956efd3f88877053293d97d6
+          make -C "$RUNNER_TEMP/srtla" -j2
+          g++ -std=c++17 -shared -Wl,--no-undefined -fPIC -O2 lab/srt_stream_shim.cpp -o "$RUNNER_TEMP/fredo_srt.so" $(pkg-config --cflags --libs srt)
+          ldd "$RUNNER_TEMP/fredo_srt.so" | grep libsrt
+      - name: Run real SRTLA protected A-V lab
+        run: |
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec python3 "$1" --srtla-dir "$2" --shim "$3" --hd --duration 80 --output "$4"' _ "$PWD/lab/srtla_av_capacity.py" "$RUNNER_TEMP/srtla" "$RUNNER_TEMP/fredo_srt.so" "$PWD/srtla-av-summary.json"
+      - name: Save aggregate result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: srtla-av-summary
+          path: srtla-av-summary.json
+          if-no-files-found: warn
+          retention-days: 7
