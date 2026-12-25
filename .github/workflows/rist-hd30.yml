@@ -1,0 +1,41 @@
+name: Fredo ST 30-minute HD RIST qualification
+on:
+  push:
+    branches: ['lab/rist-hd30-20261225']
+    paths:
+      - 'lab/rist_hd30.py'
+      - '.github/workflows/rist-hd30.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-hd:
+    name: RIST HD30 ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [weighted, duplicate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install distro libRIST and FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rist-tools ffmpeg iproute2 util-linux
+          dpkg-query -W rist-tools librist4
+      - name: Validate Python syntax
+        run: python3 -m py_compile lab/rist_hd30.py
+      - name: Run 30-minute encrypted HD RIST with 12 route outages
+        run: |
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec python3 "$1" --mode "$2" --output "$3"' _ "$PWD/lab/rist_hd30.py" "${{ matrix.mode }}" "$PWD/rist-hd30-${{ matrix.mode }}-summary.json"
+      - name: Save sanitized report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rist-hd30-${{ matrix.mode }}-summary
+          path: rist-hd30-${{ matrix.mode }}-summary.json
+          if-no-files-found: warn
+          retention-days: 7
