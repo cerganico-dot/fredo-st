@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""End-to-end protected contribution over encrypted SRT Stream API + real SRTLA.
+"""End-to-end protected contribution over encrypted SRT Live Message API + real SRTLA.
 Separate from low-latency SRT Live mode; loopback-only lab, never production.
 """
 from __future__ import annotations
 import argparse, array, concurrent.futures, ctypes, hashlib, json, pathlib
-import secrets, subprocess as sp, tempfile, threading, time
+import secrets, struct, subprocess as sp, tempfile, threading, time
 from lossless_spool import Journal, CapacityError, sha, put_json, get_json, recvn, TIMESCALE, MAX_PAYLOAD, unit_checks
 from srtla_resilience import UPSTREAM, PATHS, ready, stop, data_packet
 from srtla_soak import ExperimentClock, MeasuredRelay
@@ -28,7 +28,7 @@ class Wire:
     def dial(self,p,key):return self.sock(self.lib.fredo_dial(p,key))
 
 class SSocket:
-    def __init__(self,wire,fd):self.wire,self.fd=wire,fd;self.lock=threading.Lock()
+    def __init__(self,wire,fd):self.wire,self.fd=wire,fd;self.lock=threading.Lock();self.rbuf=b'';self.sseq=self.rseq=0
     def close(self):
         with self.lock:
             if self.fd>=0:
@@ -36,15 +36,23 @@ class SSocket:
     def accept(self):return self.wire.sock(self.wire.lib.fredo_accept(self.fd))
     def sendall(self,data):
         while data:
-            b=data[:65536]
-            n=self.wire.lib.fredo_send(self.fd,b,len(b))
-            if n<=0:raise OSError(self.wire.err())
-            data=data[n:]
+            payload=data[:1312]
+            msg=struct.pack("!I",self.sseq)+payload
+            n=self.wire.lib.fredo_send(self.fd,msg,len(msg))
+            if n!=len(msg):raise OSError(self.wire.err())
+            self.sseq=(self.sseq+1)&0xffffffff
+            data=data[len(payload):]
     def recv(self,n):
-        buf=ctypes.create_string_buffer(min(n,65536))
-        got=self.wire.lib.fredo_recv(self.fd,buf,len(buf))
-        if got<0:raise OSError(self.wire.err())
-        return buf.raw[:got]
+        if not self.rbuf:
+            buf=ctypes.create_string_buffer(1316)
+            got=self.wire.lib.fredo_recv(self.fd,buf,len(buf))
+            if got<4:raise OSError(self.wire.err())
+            observed=struct.unpack("!I",buf.raw[:4])[0]
+            if observed!=self.rseq:raise OSError("live message gap: replay unacknowledged chunks")
+            self.rseq=(self.rseq+1)&0xffffffff
+            self.rbuf=buf.raw[4:got]
+        out,self.rbuf=self.rbuf[:n],self.rbuf[n:]
+        return out
 
 class AVRelay(MeasuredRelay):
     def __init__(self,*args,**kwargs):
@@ -367,7 +375,7 @@ def main():
                 neg,positive=bad.result(),good.result()
             ok=(not positive["alarms"] and positive["encoded_byte_exact"] and positive["frame_hash_and_pts_exact"] and positive["av_exact"] and positive["sender_acked"]==args.duration and positive["remaining_unacked"]==0 and positive["outage_media_datagrams_dropped"]>0 and positive["ack_lost"]==1 and positive["duplicates"]>=1 and positive["reverse_application_packets"]>0 and all(v>0 for v in positive["forward_media_by_path"].values()))
             nok=any("PLAYOUT_GAP" in x for x in neg["alarms"]) and neg["released_segments"]>0 and neg["outage_media_datagrams_dropped"]>0 and not neg["encoded_byte_exact"]
-            report={"scope":"raw encrypted SRT file/stream mode over actual SRTLA two emulated loopback routes; delayed mode, not SDI/WAN or Live mode","upstream":UPSTREAM,"fps":fps,"resolution":[w,h],"source_av":marker,"positive":positive,"negative":neg,"checks":{"protected_av_continuity":bool(ok),"inadequate_delay_alarm":bool(nok)},"passed":bool(ok and nok)}
+            report={"scope":"encrypted SRT Live Message mode with app sequence framing and no late drop over actual SRTLA two emulated loopback routes; protected delayed mode, not instantaneous live SDI/WAN","upstream":UPSTREAM,"fps":fps,"resolution":[w,h],"source_av":marker,"positive":positive,"negative":neg,"checks":{"protected_av_continuity":bool(ok),"inadequate_delay_alarm":bool(nok)},"passed":bool(ok and nok)}
             pathlib.Path(args.output).write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2),flush=True)
             return 0 if report["passed"] else 1
     finally:wire.lib.fredo_cleanup()
