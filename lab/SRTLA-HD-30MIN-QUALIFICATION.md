@@ -1,0 +1,14 @@
+# Fredo ST — 30-minute HD endurance qualification
+
+**Started, NOT yet certified.** [Public, free GitHub Actions run 51830014221](https://github.com/cerganico-dot/fredo-st/actions/runs/51830014221). Commit ed75a0a. One finite CI job, not scheduled ChatGPT automation or deployed service. The [65-second HD gate](SRTLA-HD-MESSAGE-GATE.md) passed and its positive catch-up/28.678s minimum release margin justifies this longer trial.
+
+## Declared admission conditions before run
+
+- 1,800 seconds of 1920x1080 at 50 fps H.264, 8 Mb/s nominal video + 48 kHz AAC mono synthetic pulse markers. No private or copyrighted material. 90,000 video frame target, all audio packets/decoded PCM and marker synchronization measured.
+- Actual pinned SRTLA sender/receiver over two emulated independent loopback routes. SRT encrypted message API, no transport late drop, per-message sequence validation, ordered SHA-256 chunks and durable receiver ACKs, bounded in-flight pipeline of 12 and restart/replay of unacknowledged media.
+- Source generated then released over 1,800 seconds at real media cadence. Receiver fixed protected delay 50 seconds. All original TS bytes emitted at scheduled chunk boundaries to FFmpeg decoder; verify ordered frame hashes and timestamps, decoded PCM SHA and marker offsets identical to source.
+- Five total blackouts of 19 seconds starting at t=12, 300, 650, 1050, 1450 s. Five alternating one-route blackouts of 8 seconds starting at t=120, 475, 850, 1250, 1680s. Deterministic sustained 5% packet loss plus 3-packet burst every 500 and bounded jitter, 25/35 ms path delays, in positive case. Deliberate ACK loss after durable commit. Negative control same planned initial blackout and insufficient 10-second delay; must raise a gap rather than synthesize media.
+- Strict additional long-run gates: minimum observed playout margin >=5 seconds, actual dropped data in every full outage and return to receiver arrival lag <=2.5 s after each, before the next fault. Exact frame/PTS/audio/encoded-byte comparisons, 1,800 ACKs, no pending chunks or alarms. Report actual fault-by-fault metrics; failure is explicit.
+- Free public CI, 65-minute wall cap, no recurring task. Initial 9 GiB temporary disk requirement and second source-size-based capacity preflight. Visual/audio marker decoding streamed in small records; memory bounded relative to media (packet/hash metadata retained). Receiver temporary disk journal retains bounded source size for exact verification. No raw media archived.
+
+Run result must be read after completion. This is still an emulated two-route transport laboratory, not an SDI/WAN/camera/Starlink/5G physical qualification or guarantee. In case of early failure, distinguish setup/preflight from on-air deadline. Production work still includes actual capture and output clocks, authenticated device identities, physical-WAN capacity/latency, disk power-loss and retirement, ABR/FEC, monitoring and backup playout.
