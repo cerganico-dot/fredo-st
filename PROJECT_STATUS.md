@@ -1,0 +1,19 @@
+# Estado coordinado — Fredo ST
+Actualizado 25/12/2026, 18:02 ART. Laboratorio experimental broadcast, no certificación hardware.
+
+## Evidencia
+- [Seguridad transporte](https://github.com/cerganico-dot/fredo-st/actions/runs/51687374711) 16/16, intentos no autorizados cero bytes.
+- [SRTLA HD30 baja latencia](https://github.com/cerganico-dot/fredo-st/blob/lab/srtla-broadcast-hd30-20261225/lab/HD30.md) 1080p25, 45.000/45.000 cuadros, 12 cortes alternados, ARQ mediana 117 ms. Corte total no permite restitución instantánea.
+- [RIST HD30](https://github.com/cerganico-dot/fredo-st/blob/lab/rist-hd30-20261225/lab/RIST-HD30.md) weighted/duplicate fallaron (44.975/45.000). No aprobados.
+- [Intercom/IFB](https://github.com/cerganico-dot/fredo-st/actions/runs/51812665103) 36/36 pruebas aisladas, sin WAN.
+- [HD30 protegido SRTLA + A/V](https://github.com/cerganico-dot/fredo-st/blob/lab/srtla-av-hd-30min-20261225/lab/SRTLA-HD-30MIN-QUALIFICATION.md) 90.000/90.000 cuadros 1080p50, audio exacto, D50, cinco cortes totales 19 s, cinco individuales, rutas emuladas.
+- [WAN HD65 protegido](https://github.com/cerganico-dot/fredo-st/blob/lab/srtla-av-wan-20261225/lab/PROTECTED-WAN.md) 3.250/3.250 cuadros/PCM exactos, corte de 19 s, recuperación pendiente 7,692 s, 10/10 gates; dos servidores internet autenticados, dos rutas lógicas sobre mismo túnel.
+- [Capacidad limitada](https://github.com/cerganico-dot/fredo-st/blob/lab/srtla-av-capacity-20261225/lab/SRTLA-HD-CAPACITY.md) 4.000/4.000 cuadros A/V 1080p50, 16,63 Mbps capacidad y D35; alarmas por capacidad y almacenamiento insuficientes.
+- [WAN HD30 protegido](https://github.com/cerganico-dot/fredo-st/actions/runs/51842251759) EN EJECUCIÓN, verificar conclusión antes de afirmar aprobado.
+- [CLI de prueba con archivo, sin SDI](https://github.com/cerganico-dot/fredo-st/blob/lab/file-source-operator-20261225/lab/FILE-SOURCE-OPERATOR.md) primer CI corto [51847124493](https://github.com/cerganico-dot/fredo-st/actions/runs/51847124493) 2/2 exacto; ajuste métricas en curso.
+
+## Próximos pasos
+- Fuente de prueba física: archivo de video local autorizado, no SDI por ahora. Receptor remoto autenticado, rutas Starlink / 4G-5G realmente independientes; comprobar mapeo y capacidad. No afirmar Windows/WSL, SDI físico o hardware certificado antes de probar.
+- Separar modo directo de baja latencia y modo protegido con delay. Recuperación depende de buffer, capacidad y almacenamiento. Medir frames/hash/PTS, PCM, sincronismo, ARQ, margen, latencia, alarmas. No ocultar pérdidas.
+- Alternativas Go-IRL, IRL SRT Server, Polyemesis y sender Rust son candidatos pendientes, no sustitutos aprobados.
+- No duplicar CI en curso; sin servicios pagos ni automatizaciones ChatGPT nuevas. Leer ramas de evidencia antes de cambios.
