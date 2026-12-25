@@ -1,0 +1,82 @@
+{
+  "run_id": 51815833810,
+  "job_id": 160191179101,
+  "artifact_id": 17862565371,
+  "transport": "loopback TCP application transport (not SRT/SRTLA); all connections rejected during outage",
+  "source": "silent 1920x1080 25 fps H.264 target 4 Mbps, pre-generated then released at capture cadence for 1800 seconds",
+  "units": {
+    "wrong_ack_retained": true,
+    "restart_pending_retained": true,
+    "cap_alarm_no_eviction": true,
+    "duplicate_idempotent": true,
+    "conflicting_duplicate_rejected": true,
+    "sequence_gap_rejected": true
+  },
+  "positive": {
+    "connect_failures": 90,
+    "attempts": 1890,
+    "duplicates": 1,
+    "acked": 1800,
+    "peak_spool_bytes": 13426396,
+    "peak_spool_segments": 26,
+    "receiver_new": 1800,
+    "outage_rejections": 89,
+    "ack_deliberately_lost": 1,
+    "alarms": [],
+    "restart_pending": 5,
+    "released_segments": 1800,
+    "source_frames": 45000,
+    "decoded_frames": 45000,
+    "exact_frame_hash_and_pts": true,
+    "exact_encoded_bytes": true,
+    "sender_remaining_segments": 0,
+    "receiver_durable_segments": 1800,
+    "min_playout_margin_s": 9.751,
+    "max_playout_release_late_s": 0.01,
+    "observed_min_delay_s": 26.249,
+    "rate_cap_bytes_s": 2071196,
+    "source_mean_bytes_s": 517799,
+    "delay_s": 36,
+    "outage_s": [
+      900,
+      925
+    ],
+    "first_commit_after_recovery_s": 0.249,
+    "last_outage_segment_delivered_s": 7.099,
+    "elapsed_s": 1836.697
+  },
+  "negative_capacity": {
+    "connect_failures": 0,
+    "attempts": 0,
+    "duplicates": 0,
+    "acked": 0,
+    "peak_spool_bytes": 1377476,
+    "peak_spool_segments": 2,
+    "receiver_new": 0,
+    "outage_rejections": 0,
+    "ack_deliberately_lost": 0,
+    "alarms": [
+      "PLAYOUT_GAP seq=0 deadline=2.500 actual=2.501"
+    ],
+    "released_segments": 0,
+    "source_frames": 300,
+    "decoded_frames": 0,
+    "exact_frame_hash_and_pts": false,
+    "exact_encoded_bytes": false,
+    "sender_remaining_segments": 2,
+    "receiver_durable_segments": 0,
+    "min_playout_margin_s": 0,
+    "max_playout_release_late_s": 0,
+    "observed_min_delay_s": 0,
+    "rate_cap_bytes_s": 192553,
+    "source_mean_bytes_s": 550151,
+    "delay_s": 2.5,
+    "outage_s": null,
+    "elapsed_s": 3.01
+  },
+  "checks": {
+    "total_blackout_no_frame_loss": true,
+    "insufficient_capacity_raises_gap": true
+  },
+  "passed": true
+}
