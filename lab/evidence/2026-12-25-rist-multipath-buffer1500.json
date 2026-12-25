@@ -1,0 +1,649 @@
+{
+  "github_run": 51817771525,
+  "job": 160197376381,
+  "scope": "real libRIST main-profile AES-256 on isolated loopback emulated routes, not WAN or production qualification",
+  "version": "librist4:amd64\t0.2.10+dfsg-2\nrist-tools\t0.2.10+dfsg-2\n",
+  "duration_seconds": 75,
+  "cut_intervals": [
+    [
+      20,
+      30,
+      0
+    ],
+    [
+      48,
+      58,
+      1
+    ]
+  ],
+  "loss": "independent seeded 5% large outbound datagrams",
+  "cases": [
+    {
+      "mode": "duplicate",
+      "weight": 0,
+      "buffer_ms": 1500,
+      "setup_bidirectional_control": true,
+      "source_datagrams": 12822,
+      "sent_datagrams": 12822,
+      "received_datagrams": 12821,
+      "source_bytes": 16873752,
+      "received_bytes": 16872436,
+      "byte_match": false,
+      "expected_frames": 1875,
+      "received_decodable_frames": 0,
+      "strict_decode_clean": false,
+      "frame_hashes_match": false,
+      "complete_candidate_pass": false,
+      "source_mbps": 1.79987,
+      "aggregate_wire_payload_mbps": 3.34602,
+      "normal_wire_payload_mbps_per_route": [
+        1.85977,
+        1.85486
+      ],
+      "normal_aggregate_to_source_payload_ratio": 2.0638,
+      "matching_unique_udp_latency_samples": 10655,
+      "udp_latency_median_seconds": 1.5301,
+      "udp_latency_p95_seconds": 1.5502,
+      "max_udp_packet_arrival_gap_s": 0.0275,
+      "sender_native_stats": {},
+      "receiver_native_stats": {},
+      "process_alive_at_end": {
+        "sender": true,
+        "receiver": true
+      },
+      "cut_checks": [
+        {
+          "cut": "cut1",
+          "large_dropped": 356,
+          "survivor_large_forwarded": 1708,
+          "returned_large_wire_datagrams_s": 0.1614,
+          "exercised": true
+        },
+        {
+          "cut": "cut2",
+          "large_dropped": 359,
+          "survivor_large_forwarded": 1710,
+          "returned_large_wire_datagrams_s": 0.1739,
+          "exercised": true
+        }
+      ],
+      "routes": [
+        {
+          "route": 1,
+          "fixed_oneway_ms": 25,
+          "error": null,
+          "first_large_media_after_restore_s": {
+            "cut1": 0.1614
+          },
+          "counts": {
+            "setup": {
+              "out": {
+                "packets_offered": 36,
+                "bytes_offered": 2184,
+                "large_offered": 0,
+                "packets_forwarded": 36,
+                "bytes_forwarded": 2184,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 27,
+                "bytes_offered": 2424,
+                "large_offered": 0,
+                "packets_forwarded": 25,
+                "bytes_forwarded": 2216,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "normal": {
+              "out": {
+                "packets_offered": 10645,
+                "bytes_offered": 12785888,
+                "large_offered": 9409,
+                "packets_forwarded": 10149,
+                "bytes_forwarded": 12121056,
+                "large_forwarded": 8916,
+                "packets_dropped": 488,
+                "bytes_dropped": 657824,
+                "large_dropped": 488,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 1264,
+                "bytes_offered": 125840,
+                "large_offered": 0,
+                "packets_forwarded": 1267,
+                "bytes_forwarded": 126164,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "cut1": {
+              "out": {
+                "packets_offered": 459,
+                "bytes_offered": 482796,
+                "large_offered": 351,
+                "packets_forwarded": 0,
+                "bytes_forwarded": 0,
+                "large_forwarded": 0,
+                "packets_dropped": 459,
+                "bytes_dropped": 482796,
+                "large_dropped": 351,
+                "packets_dropped_inflight": 6,
+                "bytes_dropped_inflight": 6816,
+                "large_dropped_inflight": 5
+              },
+              "return": {
+                "packets_offered": 83,
+                "bytes_offered": 7120,
+                "large_offered": 0,
+                "packets_forwarded": 0,
+                "bytes_forwarded": 0,
+                "large_forwarded": 0,
+                "packets_dropped": 83,
+                "bytes_dropped": 7120,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "cut2": {
+              "out": {
+                "packets_offered": 2001,
+                "bytes_offered": 2438008,
+                "large_offered": 1796,
+                "packets_forwarded": 1916,
+                "bytes_forwarded": 2322176,
+                "large_forwarded": 1710,
+                "packets_dropped": 86,
+                "bytes_dropped": 115928,
+                "large_dropped": 86,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 290,
+                "bytes_offered": 27712,
+                "large_offered": 0,
+                "packets_forwarded": 289,
+                "bytes_forwarded": 27596,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            }
+          }
+        },
+        {
+          "route": 2,
+          "fixed_oneway_ms": 45,
+          "error": null,
+          "first_large_media_after_restore_s": {
+            "cut2": 0.1739
+          },
+          "counts": {
+            "setup": {
+              "out": {
+                "packets_offered": 36,
+                "bytes_offered": 2184,
+                "large_offered": 0,
+                "packets_forwarded": 34,
+                "bytes_forwarded": 2012,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 25,
+                "bytes_offered": 2216,
+                "large_offered": 0,
+                "packets_forwarded": 25,
+                "bytes_forwarded": 2216,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "normal": {
+              "out": {
+                "packets_offered": 10620,
+                "bytes_offered": 12752188,
+                "large_offered": 9384,
+                "packets_forwarded": 10141,
+                "bytes_forwarded": 12106496,
+                "large_forwarded": 8905,
+                "packets_dropped": 471,
+                "bytes_dropped": 634908,
+                "large_dropped": 471,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 1242,
+                "bytes_offered": 124104,
+                "large_offered": 0,
+                "packets_forwarded": 1241,
+                "bytes_forwarded": 124012,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "cut1": {
+              "out": {
+                "packets_offered": 1995,
+                "bytes_offered": 2427396,
+                "large_offered": 1788,
+                "packets_forwarded": 1913,
+                "bytes_forwarded": 2319384,
+                "large_forwarded": 1708,
+                "packets_dropped": 80,
+                "bytes_dropped": 107840,
+                "large_dropped": 80,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 278,
+                "bytes_offered": 26680,
+                "large_offered": 0,
+                "packets_forwarded": 279,
+                "bytes_forwarded": 26772,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "cut2": {
+              "out": {
+                "packets_offered": 458,
+                "bytes_offered": 482700,
+                "large_offered": 351,
+                "packets_forwarded": 0,
+                "bytes_forwarded": 0,
+                "large_forwarded": 0,
+                "packets_dropped": 458,
+                "bytes_dropped": 482700,
+                "large_dropped": 351,
+                "packets_dropped_inflight": 10,
+                "bytes_dropped_inflight": 10956,
+                "large_dropped_inflight": 8
+              },
+              "return": {
+                "packets_offered": 22,
+                "bytes_offered": 1908,
+                "large_offered": 0,
+                "packets_forwarded": 0,
+                "bytes_forwarded": 0,
+                "large_forwarded": 0,
+                "packets_dropped": 22,
+                "bytes_dropped": 1908,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mode": "weighted",
+      "weight": 1,
+      "buffer_ms": 1500,
+      "setup_bidirectional_control": true,
+      "source_datagrams": 12822,
+      "sent_datagrams": 12822,
+      "received_datagrams": 12728,
+      "source_bytes": 16873752,
+      "received_bytes": 16750048,
+      "byte_match": false,
+      "expected_frames": 1875,
+      "received_decodable_frames": 0,
+      "strict_decode_clean": false,
+      "frame_hashes_match": false,
+      "complete_candidate_pass": false,
+      "source_mbps": 1.79987,
+      "aggregate_wire_payload_mbps": 2.01092,
+      "normal_wire_payload_mbps_per_route": [
+        1.03798,
+        0.93742
+      ],
+      "normal_aggregate_to_source_payload_ratio": 1.0975,
+      "matching_unique_udp_latency_samples": 10582,
+      "udp_latency_median_seconds": 1.5284,
+      "udp_latency_p95_seconds": 1.5486,
+      "max_udp_packet_arrival_gap_s": 0.0368,
+      "sender_native_stats": {},
+      "receiver_native_stats": {},
+      "process_alive_at_end": {
+        "sender": true,
+        "receiver": true
+      },
+      "cut_checks": [
+        {
+          "cut": "cut1",
+          "large_dropped": 177,
+          "survivor_large_forwarded": 1613,
+          "returned_large_wire_datagrams_s": 0.1565,
+          "exercised": true
+        },
+        {
+          "cut": "cut2",
+          "large_dropped": 180,
+          "survivor_large_forwarded": 1711,
+          "returned_large_wire_datagrams_s": 0.1807,
+          "exercised": true
+        }
+      ],
+      "routes": [
+        {
+          "route": 1,
+          "fixed_oneway_ms": 25,
+          "error": null,
+          "first_large_media_after_restore_s": {
+            "cut1": 0.1565
+          },
+          "counts": {
+            "setup": {
+              "out": {
+                "packets_offered": 36,
+                "bytes_offered": 2184,
+                "large_offered": 0,
+                "packets_forwarded": 36,
+                "bytes_forwarded": 2184,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 27,
+                "bytes_offered": 2424,
+                "large_offered": 0,
+                "packets_forwarded": 25,
+                "bytes_forwarded": 2216,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "normal": {
+              "out": {
+                "packets_offered": 6450,
+                "bytes_offered": 7136116,
+                "large_offered": 5218,
+                "packets_forwarded": 6191,
+                "bytes_forwarded": 6788216,
+                "large_forwarded": 4960,
+                "packets_dropped": 260,
+                "bytes_dropped": 350480,
+                "large_dropped": 260,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 1741,
+                "bytes_offered": 165892,
+                "large_offered": 0,
+                "packets_forwarded": 1742,
+                "bytes_forwarded": 165984,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "cut1": {
+              "out": {
+                "packets_offered": 284,
+                "bytes_offered": 246896,
+                "large_offered": 176,
+                "packets_forwarded": 0,
+                "bytes_forwarded": 0,
+                "large_forwarded": 0,
+                "packets_dropped": 284,
+                "bytes_dropped": 246896,
+                "large_dropped": 176,
+                "packets_dropped_inflight": 1,
+                "bytes_dropped_inflight": 1348,
+                "large_dropped_inflight": 1
+              },
+              "return": {
+                "packets_offered": 200,
+                "bytes_offered": 18024,
+                "large_offered": 0,
+                "packets_forwarded": 0,
+                "bytes_forwarded": 0,
+                "large_forwarded": 0,
+                "packets_dropped": 200,
+                "bytes_dropped": 18024,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "cut2": {
+              "out": {
+                "packets_offered": 2025,
+                "bytes_offered": 2469088,
+                "large_offered": 1819,
+                "packets_forwarded": 1917,
+                "bytes_forwarded": 2323524,
+                "large_forwarded": 1711,
+                "packets_dropped": 105,
+                "bytes_dropped": 141540,
+                "large_dropped": 105,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 461,
+                "bytes_offered": 42096,
+                "large_offered": 0,
+                "packets_forwarded": 462,
+                "bytes_forwarded": 42212,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            }
+          }
+        },
+        {
+          "route": 2,
+          "fixed_oneway_ms": 45,
+          "error": null,
+          "first_large_media_after_restore_s": {
+            "cut2": 0.1807
+          },
+          "counts": {
+            "setup": {
+              "out": {
+                "packets_offered": 36,
+                "bytes_offered": 2184,
+                "large_offered": 0,
+                "packets_forwarded": 34,
+                "bytes_forwarded": 2012,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 25,
+                "bytes_offered": 2216,
+                "large_offered": 0,
+                "packets_forwarded": 25,
+                "bytes_forwarded": 2216,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "normal": {
+              "out": {
+                "packets_offered": 5939,
+                "bytes_offered": 6444744,
+                "large_offered": 4705,
+                "packets_forwarded": 5720,
+                "bytes_forwarded": 6150804,
+                "large_forwarded": 4487,
+                "packets_dropped": 216,
+                "bytes_dropped": 291168,
+                "large_dropped": 216,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 1241,
+                "bytes_offered": 123956,
+                "large_offered": 0,
+                "packets_forwarded": 1239,
+                "bytes_forwarded": 123748,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "cut1": {
+              "out": {
+                "packets_offered": 1907,
+                "bytes_offered": 2310044,
+                "large_offered": 1701,
+                "packets_forwarded": 1819,
+                "bytes_forwarded": 2191400,
+                "large_forwarded": 1613,
+                "packets_dropped": 85,
+                "bytes_dropped": 114580,
+                "large_dropped": 85,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              },
+              "return": {
+                "packets_offered": 336,
+                "bytes_offered": 31632,
+                "large_offered": 0,
+                "packets_forwarded": 337,
+                "bytes_forwarded": 31724,
+                "large_forwarded": 0,
+                "packets_dropped": 0,
+                "bytes_dropped": 0,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 0,
+                "bytes_dropped_inflight": 0,
+                "large_dropped_inflight": 0
+              }
+            },
+            "cut2": {
+              "out": {
+                "packets_offered": 282,
+                "bytes_offered": 245452,
+                "large_offered": 175,
+                "packets_forwarded": 0,
+                "bytes_forwarded": 0,
+                "large_forwarded": 0,
+                "packets_dropped": 282,
+                "bytes_dropped": 245452,
+                "large_dropped": 175,
+                "packets_dropped_inflight": 6,
+                "bytes_dropped_inflight": 6836,
+                "large_dropped_inflight": 5
+              },
+              "return": {
+                "packets_offered": 22,
+                "bytes_offered": 1908,
+                "large_offered": 0,
+                "packets_forwarded": 0,
+                "bytes_forwarded": 0,
+                "large_forwarded": 0,
+                "packets_dropped": 22,
+                "bytes_dropped": 1908,
+                "large_dropped": 0,
+                "packets_dropped_inflight": 1,
+                "bytes_dropped_inflight": 116,
+                "large_dropped_inflight": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "both_tested": true,
+  "at_least_one_proven": false,
+  "passed": false
+}
