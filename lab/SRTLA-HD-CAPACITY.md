@@ -8,3 +8,26 @@ Independent loopback experiment, actual pinned BELABOX SRTLA and GnuTLS encrypte
 
 ## Physical next gate
 Two controlled machines, actual SDI capture from test generator (e.g. 1080p50, 48kHz embedded audio), actual SDI output at receiver with A/V timecode/flash-pulse reference, checksum CFR frames and audio packet/PCM counts. Reference both devices' clocks/genlock where hardware supports it, measure source-to-SDI-out timing with calibrated clocks and independent reference monitor. Document exact card/driver/OS supported modes; verify the card supports P50 not 50i. Start with synthetic color bars and pulse audio, no production content. Real Starlink + 4G/5G NICs, separate routing tables and bind each SRTLA path; record per-route throughput/RTT/loss/retransmit, aggregate goodput, disk retention and reconnect. Force each physical link down and both off 19s; collect all 90k frames for 30 minutes, no concealed/replaced frames, exact timestamp continuity, target <=1 video-frame (20ms) incremental A/V skew, no playout underrun and >=5s margin in protected mode. Validate independently measured end-to-end latency and sustained payload goodput (target >=1.5x source; prefer 2x aggregate media capacity plus overhead). Size disk against worst outage + drain + safety (8.3Mb/s ~1.04MB/s; 60s ~63MB before WAL, sizing margin and media staging; test power interruption separately). Prove explicit alarm if retention exhausted, never overwrite unacked. Low-latency mode is distinct: no finite zero-loss guarantee through dual blackout, gate one-path resilience, measure actual delay and visible discontinuities. Protected mode is delayed, suitable only if workflow tolerates D. Physical SDI, clock drift, WAN, FEC/ABR, authentication/operations hardening, durability over power failure and operator-run failover still separate qualification.
+
+## Actual results, 25 Dec 2026
+The initial burst-paced run [51841237900](https://github.com/cerganico-dot/fredo-st/actions/runs/51841237900) **failed** admission, despite all 4,000/4,000 frames, 3,841,024 PCM samples and bit-identical TS, 80 ACKs, no playout gap and 10.645s minimum margin. The final arrival lag was 14.861s versus <=2.5s target, and 217,561 data datagrams were dropped by the bottleneck policer. Both negative cases correctly alarmed. [Complete failed-run evidence](evidence/2026-12-25-srtla-hd-capacity-burst.json).
+
+One bounded reversible improvement: pace application messages of up to 1312 bytes in groups of eight against a monotonic clock, instead of waiting before emitting each entire segment. No gate relaxation, same delay/cap/outage settings. Re-run [51841738173](https://github.com/cerganico-dot/fredo-st/actions/runs/51841738173), job 160273859259, tested commit c2dbf8b12a5bfdf726ac93def75e51a938081d0f, artifact 17870780274: **PASS 3/3**. [Raw evidence](evidence/2026-12-25-srtla-hd-capacity-paced.json).
+
+| Metric | Initial 5x pacing prior HD, no policer | 2x wire cap, burst | 2x wire cap, smooth |
+|---|---:|---:|---:|
+| Actual source | ~8.32 Mb/s | ~8.32 Mb/s | ~8.32 Mb/s |
+| Delay | 50s | 35s | 35s |
+| Decoded HD video frames | 3250/3250 | 4000/4000 | 4000/4000 |
+| Min arrival-to-deadline margin | 28.678s | 10.645s | 13.056s |
+| First arrival after restoration | 1.322s | 2.104s | 1.845s |
+| Last outage chunk after restoration | 6.492s | 17.212s | 15.310s |
+| First near-source arrival after restoration | not measured | 41.372s | 33.254s |
+| Final arrival lag | not measured | 14.861s | 0.817s |
+| Max of final 10 arrival lags | not measured | not measured | 1.120s |
+| Policer drops | not applied | 217561 | 3454 |
+| All acceptance conditions met | yes, different gate | NO | YES |
+
+Smooth test: 16.633 Mbps aggregate forward-wire data policer, 13.722 Mbps app pacing; exact TS SHA256 equality, 3751 decoded audio frame/packet pairs, 3,841,024 PCM samples identical SHA256, 78 interior audio/flash marker pairs, maximum offset 1.333ms in both source and received, zero introduced drift observed at measurement precision; 80/80 durable ACK, one intentional ACK lost, one idempotent duplicate, zero pending, 22 segments / 22.718 MB peak retention, 3,457 datagrams dropped in blackout, zero alarm, max release lateness 15ms. Outage/policer/ordinary-loss counts are distinct. Source independently encoded in each CI run; hashes are checked against that run's source, not across runs. One positive run is not a deterministic service-level guarantee.
+
+Inadequate capacity .7x/D20: explicit PLAYOUT_GAP seq=5 at t25.014s after 250 frames, retained 20.736 MB. Retention cap 9.453MB: explicit CAPTURE_RETENTION_GAP seq=14 at capture, with 9.366MB / nine unacknowledged segments retained, no played output. No substituted frames, misleading freeze or loss concealment. These cases demonstrate that ample delay alone cannot overcome sustained insufficient throughput or finite storage.
