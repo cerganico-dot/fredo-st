@@ -1,0 +1,83 @@
+{
+  "verified_run": 51814807944,
+  "job": 160187935960,
+  "artifact": 17859322885,
+  "commit": "953534a6bad4c03f2fceef82c96ddf3ca6c3dd71",
+  "transport": "loopback TCP application transport (not SRT/SRTLA); all connections rejected during outage",
+  "source": "silent 320x180 25 fps H.264, pre-generated then released at capture cadence",
+  "units": {
+    "wrong_ack_retained": true,
+    "restart_pending_retained": true,
+    "cap_alarm_no_eviction": true,
+    "duplicate_idempotent": true,
+    "conflicting_duplicate_rejected": true,
+    "sequence_gap_rejected": true
+  },
+  "positive": {
+    "connect_failures": 87,
+    "attempts": 187,
+    "duplicates": 1,
+    "acked": 100,
+    "peak_spool_bytes": 1831308,
+    "peak_spool_segments": 26,
+    "receiver_new": 100,
+    "outage_rejections": 86,
+    "ack_deliberately_lost": 1,
+    "alarms": [],
+    "restart_pending": 5,
+    "released_segments": 100,
+    "source_frames": 2500,
+    "decoded_frames": 2500,
+    "exact_frame_hash_and_pts": true,
+    "exact_encoded_bytes": true,
+    "sender_remaining_segments": 0,
+    "receiver_durable_segments": 100,
+    "min_playout_margin_s": 9.786,
+    "max_playout_release_late_s": 0.001,
+    "observed_min_delay_s": 26.214,
+    "rate_cap_bytes_s": 284376,
+    "source_mean_bytes_s": 71094,
+    "delay_s": 36,
+    "outage_s": [
+      12,
+      37
+    ],
+    "first_commit_after_recovery_s": 0.214,
+    "last_outage_segment_delivered_s": 6.743,
+    "elapsed_s": 135.321
+  },
+  "negative_capacity": {
+    "connect_failures": 0,
+    "attempts": 0,
+    "duplicates": 0,
+    "acked": 0,
+    "peak_spool_bytes": 161680,
+    "peak_spool_segments": 2,
+    "receiver_new": 0,
+    "outage_rejections": 0,
+    "ack_deliberately_lost": 0,
+    "alarms": [
+      "PLAYOUT_GAP seq=0 deadline=2.500 actual=2.500"
+    ],
+    "released_segments": 0,
+    "source_frames": 300,
+    "decoded_frames": 0,
+    "exact_frame_hash_and_pts": false,
+    "exact_encoded_bytes": false,
+    "sender_remaining_segments": 2,
+    "receiver_durable_segments": 0,
+    "min_playout_margin_s": 0,
+    "max_playout_release_late_s": 0,
+    "observed_min_delay_s": 0,
+    "rate_cap_bytes_s": 26188,
+    "source_mean_bytes_s": 74824,
+    "delay_s": 2.5,
+    "outage_s": null,
+    "elapsed_s": 3.005
+  },
+  "checks": {
+    "total_blackout_no_frame_loss": true,
+    "insufficient_capacity_raises_gap": true
+  },
+  "passed": true
+}
