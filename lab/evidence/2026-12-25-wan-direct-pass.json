@@ -1,0 +1,82 @@
+{
+  "github_run": 51827225183,
+  "verdict_job": 160227989498,
+  "artifact": 17864432881,
+  "commit": "1ce1872835de613f7c2d94e551b5b4fb3cde00a4",
+  "scope": "two independently allocated CI VMs over public UDP WireGuard, media in authenticated overlay; not independent Starlink/5G ISPs",
+  "passed": true,
+  "endpoint_status": [
+    "media_endpoint_completed",
+    "media_endpoint_completed"
+  ],
+  "authenticated_public_endpoint_path": true,
+  "expected_frames": 500,
+  "decoded_remote_frames": 500,
+  "frame_hashes_relative_pts_match": true,
+  "two_logical_paths_observed": true,
+  "logical_path_large_datagrams": [
+    1998,
+    2144
+  ],
+  "endpoint_reports": [
+    {
+      "role": "send",
+      "status": "media_endpoint_completed",
+      "stun_candidate": true,
+      "wg_handshake": true,
+      "media": {
+        "role": "send",
+        "expected_frames": 500,
+        "source": {
+          "frames": 500,
+          "strict": true,
+          "digest": "9b3fbda25ab5554aeec59e325f680e9b383a1c0acdc8784734478e7cf5922a46"
+        },
+        "srtla_sender_bound": true,
+        "sender_rc": 251
+      },
+      "scope": "two hosted runner candidates; no physical ISP independence",
+      "distinct_runner_identity": true,
+      "peer_stun_candidate": true,
+      "distinct_stun_public_ipv4": true,
+      "first_authenticated_roundtrip_ms": 101,
+      "wg_encrypted_transfer_bytes": [
+        180268,
+        6128180
+      ],
+      "media_process_rc": 0
+    },
+    {
+      "role": "receive",
+      "status": "media_endpoint_completed",
+      "stun_candidate": true,
+      "wg_handshake": true,
+      "media": {
+        "role": "receive",
+        "expected_frames": 500,
+        "receiver_bound": true,
+        "srtla_receiver_bound": true,
+        "receiver_rc": 0,
+        "logical_path_large_datagrams": [
+          1998,
+          2144
+        ],
+        "received": {
+          "frames": 500,
+          "strict": true,
+          "digest": "9b3fbda25ab5554aeec59e325f680e9b383a1c0acdc8784734478e7cf5922a46"
+        }
+      },
+      "scope": "two hosted runner candidates; no physical ISP independence",
+      "distinct_runner_identity": true,
+      "peer_stun_candidate": true,
+      "distinct_stun_public_ipv4": true,
+      "first_authenticated_roundtrip_ms": 338,
+      "wg_encrypted_transfer_bytes": [
+        6128180,
+        180416
+      ],
+      "media_process_rc": 0
+    }
+  ]
+}
