@@ -1,0 +1,516 @@
+{
+  "run_id": 51842251759,
+  "send_job_id": 160275484778,
+  "receive_job_id": 160275485046,
+  "verdict_job_id": 160293549575,
+  "artifact_id": 17872018004,
+  "scope": "30min 1080p50 protected public WAN over one authenticated WireGuard tunnel; two logical SRTLA source paths, not distinct physical ISPs or SDI",
+  "expected_frames": 90000,
+  "max_sampled_clock_error_bound_s": 0.068,
+  "clock_coverage_minutes": 30,
+  "window_checks": {
+    "full_1": true,
+    "single_1": true,
+    "full_2": true,
+    "single_2": true,
+    "full_3": true,
+    "single_3": true,
+    "full_4": true,
+    "single_4": true,
+    "full_5": true,
+    "single_5": true
+  },
+  "checks": {
+    "authenticated_public_endpoint_path": true,
+    "both_logical_routes": true,
+    "exact_ts_frames_audio_pts": true,
+    "all_acked_and_released": true,
+    "no_alarms": true,
+    "clean_decoder_and_receiver_shutdown": true,
+    "all_fault_windows_observed_and_caught_up": true,
+    "reconnected": true,
+    "durable_ack_replay": true,
+    "margin_after_sampled_clock_bound": true
+  },
+  "passed": true,
+  "endpoint_reports": [
+    {
+      "role": "send",
+      "status": "media_endpoint_completed",
+      "stun_candidate": true,
+      "wg_handshake": true,
+      "media": {
+        "role": "send",
+        "alarms": [],
+        "sessions": 22,
+        "expected_frames": 90000,
+        "preflight_free_bytes": 90889949184,
+        "source": {
+          "bytes": 1861899172,
+          "ts_sha256": "a337c2a192607d2a649eb4246a667719b07499d8d5431e4edbc9df8683d6b6ef",
+          "frame_pts_sha256": "ce26ed31110793689e021221ca61eed44a6b46d66496ebe19734528c26468e30",
+          "decoded_video_frames": 90000,
+          "decoded_audio_frames": 84376,
+          "av": {
+            "video_frames": 90000,
+            "audio_packets": 84376,
+            "pcm_samples": 86401024,
+            "pcm_sha256": "df59d96b762e19d5265bc944d5bae6086cfb4920e89b9f2689fe50b690147aeb",
+            "video_first_pts": 127920,
+            "audio_first_pts": 126000,
+            "video_last_pts": 162126120,
+            "audio_last_pts": 162126000,
+            "visual_marker_count": 1800,
+            "audio_marker_count": 1800,
+            "paired_interior_markers": 1798,
+            "max_av_marker_offset_ms": 1.333,
+            "marker_pass": true
+          }
+        },
+        "source_mean_bytes_s": 1034388,
+        "rate_cap_bytes_s": 5171942,
+        "sender_acked": 1800,
+        "peak_segments": 22,
+        "peak_pending_bytes": 22753452,
+        "connection_failures": 16,
+        "clock_offset_bound_s": [
+          -0.008,
+          0.09
+        ],
+        "cut_start_s": null,
+        "cut_end_s": null,
+        "cut_egress_drops": 0,
+        "cut_ingress_drops": 0,
+        "fault_windows": [
+          {
+            "name": "full_1",
+            "planned_start_s": 12,
+            "planned_end_s": 31,
+            "cut_path": null,
+            "start_s": 12.068,
+            "egress_drops": 3204,
+            "ingress_drops": 6,
+            "end_s": 31.008
+          },
+          {
+            "name": "single_1",
+            "planned_start_s": 120,
+            "planned_end_s": 128,
+            "cut_path": 0,
+            "start_s": 120.018,
+            "egress_drops": 648,
+            "ingress_drops": 117,
+            "end_s": 128.006
+          },
+          {
+            "name": "full_2",
+            "planned_start_s": 300,
+            "planned_end_s": 319,
+            "cut_path": null,
+            "start_s": 300.006,
+            "egress_drops": 3214,
+            "ingress_drops": 6,
+            "end_s": 319.008
+          },
+          {
+            "name": "single_2",
+            "planned_start_s": 475,
+            "planned_end_s": 483,
+            "cut_path": 1,
+            "start_s": 475.006,
+            "egress_drops": 632,
+            "ingress_drops": 97,
+            "end_s": 483.006
+          },
+          {
+            "name": "full_3",
+            "planned_start_s": 650,
+            "planned_end_s": 669,
+            "cut_path": null,
+            "start_s": 650.006,
+            "egress_drops": 3209,
+            "ingress_drops": 6,
+            "end_s": 669.008
+          },
+          {
+            "name": "single_3",
+            "planned_start_s": 850,
+            "planned_end_s": 858,
+            "cut_path": 0,
+            "start_s": 850.006,
+            "egress_drops": 653,
+            "ingress_drops": 110,
+            "end_s": 858.006
+          },
+          {
+            "name": "full_4",
+            "planned_start_s": 1050,
+            "planned_end_s": 1069,
+            "cut_path": null,
+            "start_s": 1050.007,
+            "egress_drops": 3175,
+            "ingress_drops": 6,
+            "end_s": 1069.008
+          },
+          {
+            "name": "single_4",
+            "planned_start_s": 1250,
+            "planned_end_s": 1258,
+            "cut_path": 1,
+            "start_s": 1250.006,
+            "egress_drops": 636,
+            "ingress_drops": 106,
+            "end_s": 1258.006
+          },
+          {
+            "name": "full_5",
+            "planned_start_s": 1450,
+            "planned_end_s": 1469,
+            "cut_path": null,
+            "start_s": 1450.006,
+            "egress_drops": 3187,
+            "ingress_drops": 6,
+            "end_s": 1469.008
+          },
+          {
+            "name": "single_5",
+            "planned_start_s": 1680,
+            "planned_end_s": 1688,
+            "cut_path": 0,
+            "start_s": 1680.008,
+            "egress_drops": 635,
+            "ingress_drops": 114,
+            "end_s": 1688.006
+          }
+        ],
+        "clock_bounds_by_minute": {
+          "0": [
+            -0.019,
+            0.057
+          ],
+          "1": [
+            -0.019,
+            0.057
+          ],
+          "2": [
+            -0.017,
+            0.058
+          ],
+          "3": [
+            -0.009,
+            0.059
+          ],
+          "4": [
+            -0.019,
+            0.058
+          ],
+          "5": [
+            -0.019,
+            0.06
+          ],
+          "6": [
+            -0.02,
+            0.059
+          ],
+          "7": [
+            -0.02,
+            0.059
+          ],
+          "8": [
+            -0.02,
+            0.059
+          ],
+          "9": [
+            -0.02,
+            0.068
+          ],
+          "10": [
+            -0.02,
+            0.06
+          ],
+          "11": [
+            -0.02,
+            0.058
+          ],
+          "12": [
+            -0.02,
+            0.059
+          ],
+          "13": [
+            -0.019,
+            0.06
+          ],
+          "14": [
+            -0.02,
+            0.067
+          ],
+          "15": [
+            -0.02,
+            0.067
+          ],
+          "16": [
+            -0.015,
+            0.059
+          ],
+          "17": [
+            -0.02,
+            0.058
+          ],
+          "18": [
+            -0.008,
+            0.058
+          ],
+          "19": [
+            -0.02,
+            0.059
+          ],
+          "20": [
+            -0.009,
+            0.058
+          ],
+          "21": [
+            -0.02,
+            0.06
+          ],
+          "22": [
+            -0.02,
+            0.059
+          ],
+          "23": [
+            -0.02,
+            0.059
+          ],
+          "24": [
+            -0.019,
+            0.059
+          ],
+          "25": [
+            -0.021,
+            0.061
+          ],
+          "26": [
+            -0.009,
+            0.059
+          ],
+          "27": [
+            -0.016,
+            0.058
+          ],
+          "28": [
+            -0.009,
+            0.059
+          ],
+          "29": [
+            -0.009,
+            0.059
+          ]
+        },
+        "srtla_sender_stop_rc": [
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15,
+          -15
+        ],
+        "remaining_unacked": 0,
+        "elapsed_s": 1801.006
+      },
+      "scope": "two hosted runner candidates; no physical ISP independence",
+      "distinct_runner_identity": true,
+      "peer_stun_candidate": true,
+      "distinct_stun_public_ipv4": true,
+      "first_authenticated_roundtrip_ms": 21,
+      "wg_encrypted_transfer_bytes": [
+        21476724,
+        1978774828
+      ],
+      "media_process_rc": 0
+    },
+    {
+      "role": "receive",
+      "status": "media_endpoint_completed",
+      "stun_candidate": true,
+      "wg_handshake": true,
+      "media": {
+        "role": "receive",
+        "alarms": [],
+        "sessions": 7,
+        "expected_frames": 90000,
+        "preflight_free_bytes": 90889879552,
+        "receiver_new": 1800,
+        "duplicates": 1,
+        "ack_lost": 1,
+        "decoder_rc": 0,
+        "srtla_receiver_stop_rc": -15,
+        "logical_path_large_datagrams": [
+          702595,
+          717037
+        ],
+        "released_segments": 1800,
+        "min_release_margin_s": 27.811,
+        "max_release_lateness_s": 0.005,
+        "fault_windows": [
+          {
+            "name": "full_1",
+            "cut_chunks_delivered": 20,
+            "path_large_datagrams_during_cut": [
+              0,
+              0
+            ],
+            "last_cut_chunk_after_restore_s": 8.672,
+            "first_arrival_after_restore_s": 1.809,
+            "catchup_to_2_5s_s": 10.418
+          },
+          {
+            "name": "single_1",
+            "cut_chunks_delivered": 9,
+            "path_large_datagrams_during_cut": [
+              0,
+              5664
+            ],
+            "last_cut_chunk_after_restore_s": 0.301,
+            "first_arrival_after_restore_s": 0.301,
+            "catchup_to_2_5s_s": 1.284
+          },
+          {
+            "name": "full_2",
+            "cut_chunks_delivered": 20,
+            "path_large_datagrams_during_cut": [
+              0,
+              0
+            ],
+            "last_cut_chunk_after_restore_s": 5.958,
+            "first_arrival_after_restore_s": 1.822,
+            "catchup_to_2_5s_s": 7.041
+          },
+          {
+            "name": "single_2",
+            "cut_chunks_delivered": 9,
+            "path_large_datagrams_during_cut": [
+              5550,
+              0
+            ],
+            "last_cut_chunk_after_restore_s": 0.295,
+            "first_arrival_after_restore_s": 0.295,
+            "catchup_to_2_5s_s": 1.294
+          },
+          {
+            "name": "full_3",
+            "cut_chunks_delivered": 20,
+            "path_large_datagrams_during_cut": [
+              0,
+              0
+            ],
+            "last_cut_chunk_after_restore_s": 5.95,
+            "first_arrival_after_restore_s": 1.807,
+            "catchup_to_2_5s_s": 7.039
+          },
+          {
+            "name": "single_3",
+            "cut_chunks_delivered": 9,
+            "path_large_datagrams_during_cut": [
+              0,
+              5618
+            ],
+            "last_cut_chunk_after_restore_s": 0.29,
+            "first_arrival_after_restore_s": 0.29,
+            "catchup_to_2_5s_s": 1.282
+          },
+          {
+            "name": "full_4",
+            "cut_chunks_delivered": 20,
+            "path_large_datagrams_during_cut": [
+              0,
+              0
+            ],
+            "last_cut_chunk_after_restore_s": 5.961,
+            "first_arrival_after_restore_s": 1.81,
+            "catchup_to_2_5s_s": 7.062
+          },
+          {
+            "name": "single_4",
+            "cut_chunks_delivered": 9,
+            "path_large_datagrams_during_cut": [
+              5624,
+              0
+            ],
+            "last_cut_chunk_after_restore_s": 0.289,
+            "first_arrival_after_restore_s": 0.289,
+            "catchup_to_2_5s_s": 1.281
+          },
+          {
+            "name": "full_5",
+            "cut_chunks_delivered": 20,
+            "path_large_datagrams_during_cut": [
+              0,
+              0
+            ],
+            "last_cut_chunk_after_restore_s": 5.964,
+            "first_arrival_after_restore_s": 1.827,
+            "catchup_to_2_5s_s": 7.055
+          },
+          {
+            "name": "single_5",
+            "cut_chunks_delivered": 9,
+            "path_large_datagrams_during_cut": [
+              0,
+              5632
+            ],
+            "last_cut_chunk_after_restore_s": 0.286,
+            "first_arrival_after_restore_s": 0.286,
+            "catchup_to_2_5s_s": 1.27
+          }
+        ],
+        "received": {
+          "bytes": 1861899172,
+          "ts_sha256": "a337c2a192607d2a649eb4246a667719b07499d8d5431e4edbc9df8683d6b6ef",
+          "frame_pts_sha256": "ce26ed31110793689e021221ca61eed44a6b46d66496ebe19734528c26468e30",
+          "decoded_video_frames": 90000,
+          "decoded_audio_frames": 84376,
+          "av": {
+            "video_frames": 90000,
+            "audio_packets": 84376,
+            "pcm_samples": 86401024,
+            "pcm_sha256": "df59d96b762e19d5265bc944d5bae6086cfb4920e89b9f2689fe50b690147aeb",
+            "video_first_pts": 127920,
+            "audio_first_pts": 126000,
+            "video_last_pts": 162126120,
+            "audio_last_pts": 162126000,
+            "visual_marker_count": 1800,
+            "audio_marker_count": 1800,
+            "paired_interior_markers": 1798,
+            "max_av_marker_offset_ms": 1.333,
+            "marker_pass": true
+          }
+        }
+      },
+      "scope": "two hosted runner candidates; no physical ISP independence",
+      "distinct_runner_identity": true,
+      "peer_stun_candidate": true,
+      "distinct_stun_public_ipv4": true,
+      "first_authenticated_roundtrip_ms": 395,
+      "wg_encrypted_transfer_bytes": [
+        1978773436,
+        21478988
+      ],
+      "media_process_rc": 0
+    }
+  ]
+}
