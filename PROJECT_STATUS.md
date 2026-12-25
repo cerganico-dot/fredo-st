@@ -1,5 +1,5 @@
 # Estado coordinado — Fredo ST
-Actualizado 25/12/2026, 18:03 ART. Laboratorio experimental broadcast, no certificación hardware.
+Actualizado 25/12/2026, 18:11 ART. Laboratorio experimental broadcast, no certificación hardware.
 
 ## Evidencia
 - [Seguridad transporte](https://github.com/cerganico-dot/fredo-st/actions/runs/51687374711) 16/16, intentos no autorizados cero bytes.
@@ -9,11 +9,11 @@ Actualizado 25/12/2026, 18:03 ART. Laboratorio experimental broadcast, no certif
 - [HD30 protegido SRTLA + A/V](https://github.com/cerganico-dot/fredo-st/blob/lab/srtla-av-hd-30min-20261225/lab/SRTLA-HD-30MIN-QUALIFICATION.md) 90.000/90.000 cuadros 1080p50, audio exacto, D50, cinco cortes totales 19 s, cinco individuales, rutas emuladas.
 - [WAN HD65 protegido](https://github.com/cerganico-dot/fredo-st/blob/lab/srtla-av-wan-20261225/lab/PROTECTED-WAN.md) 3.250/3.250 cuadros/PCM exactos, corte de 19 s, recuperación pendiente 7,692 s, 10/10 gates; dos servidores internet autenticados, dos rutas lógicas sobre mismo túnel.
 - [Capacidad limitada](https://github.com/cerganico-dot/fredo-st/blob/lab/srtla-av-capacity-20261225/lab/SRTLA-HD-CAPACITY.md) 4.000/4.000 cuadros A/V 1080p50, 16,63 Mbps capacidad y D35; alarmas por capacidad y almacenamiento insuficientes.
-- [WAN HD30 protegido](https://github.com/cerganico-dot/fredo-st/actions/runs/51842251759) EN EJECUCIÓN, verificar conclusión antes de afirmar aprobado.
+- [WAN HD30 protegido](https://github.com/cerganico-dot/fredo-st/blob/lab/srtla-av-wan-hd30-20261225/lab/PROTECTED-WAN-HD30.md) APROBADO 10/10 gates y 10 ventanas de fallos, 90.000/90.000 cuadros, 86.401.024 PCM exactos, D50, 1800 ACKs, margen corregido 27,743 s. Dos VMs reales, túnel autenticado con rutas lógicas. No repetir ni confundir con dos ISP físicos.
 - [CLI de prueba con archivo, sin SDI](https://github.com/cerganico-dot/fredo-st/blob/lab/file-source-operator-20261225/lab/FILE-SOURCE-OPERATOR.md) CI final [51847410408](https://github.com/cerganico-dot/fredo-st/actions/runs/51847410408) 2/2 exacto, 500 cuadros por ejecución, 470 audio frames/packets, 481.280 PCM por canal, 10/10 ACKs, margen mínimo >13 s, lag final <0,61 s. Linux CLI, Windows/WSL no probado.
 
 ## Próximos pasos
 - Fuente de prueba física: archivo de video local autorizado, no SDI por ahora. Receptor remoto autenticado, rutas Starlink / 4G-5G realmente independientes; comprobar mapeo y capacidad. No afirmar Windows/WSL, SDI físico o hardware certificado antes de probar.
 - Separar modo directo de baja latencia y modo protegido con delay. Recuperación depende de buffer, capacidad y almacenamiento. Medir frames/hash/PTS, PCM, sincronismo, ARQ, margen, latencia, alarmas. No ocultar pérdidas.
 - Alternativas Go-IRL, IRL SRT Server, Polyemesis y sender Rust son candidatos pendientes, no sustitutos aprobados.
-- No duplicar CI en curso; sin servicios pagos ni automatizaciones ChatGPT nuevas. Leer ramas de evidencia antes de cambios.
+- No duplicar ensayos largos ya aprobados; sin servicios pagos ni automatizaciones ChatGPT nuevas. Leer ramas de evidencia antes de cambios.
