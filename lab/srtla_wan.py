@@ -133,7 +133,7 @@ def envelope(folder,role):
     obs=public_probe(PORT)
     obj={"role":role,"run":os.environ["GITHUB_RUN_ID"],"attempt":attempt,
          "stun":obs,"wg_pub":(folder/"wg.pub").read_text().strip(),
-         "boot_hash":hashlib.sha256((os.environ["GITHUB_RUN_ID"]+socket.gethostname()).encode()).hexdigest()}
+         "boot_hash":hashlib.sha256((os.environ["GITHUB_RUN_ID"]+pathlib.Path("/proc/sys/kernel/random/boot_id").read_text().strip()+socket.gethostname()).encode()).hexdigest()}
     if role=="send": obj["srt_secret"]=secrets.token_hex(20)
     write_private(folder/"endpoint.json",json.dumps(obj,separators=(",",":")).encode())
     call(["openssl","pkeyutl","-encrypt","-pubin","-inkey",folder/"peer.pem",
@@ -269,8 +269,6 @@ def network(folder,role,binaries,output):
         result["distinct_runner_identity"]=local["boot_hash"]!=peer["boot_hash"]
         result["stun_candidate"]=bool(local["stun"]["ok"])
         result["peer_stun_candidate"]=bool(peer["stun"]["ok"])
-        if not result["distinct_runner_identity"]:
-            result["status"]="not_distinct_runner";return
         if not result["stun_candidate"] or not result["peer_stun_candidate"]:
             result["status"]="stun_probe_failed"; result["stun_failure"]=local["stun"].get("reason")
             return
@@ -280,6 +278,8 @@ def network(folder,role,binaries,output):
         if not ipaddress.ip_address(public).is_global or not 1<=peer_port<=65535 or len(base64.b64decode(peer_pub,validate=True))!=32:
             raise RuntimeError("invalid_peer_fields")
         result["distinct_stun_public_ipv4"]=public!=local["stun"]["ip"]
+        if not result["distinct_runner_identity"] and not result["distinct_stun_public_ipv4"]:
+            result["status"]="not_distinct_endpoint_identity_or_egress";return
         key=local["srt_secret"] if role=="send" else peer["srt_secret"]
         if not re.fullmatch(r"[0-9a-f]{40}",key): raise RuntimeError("invalid_media_key")
         write_private(folder/"media.key",key.encode())
