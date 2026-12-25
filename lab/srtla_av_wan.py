@@ -70,7 +70,7 @@ def public_probe(port):
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs): return None
 
-def download_artifact(name,filename,dest,timeout=120):
+def _download_artifact_once(name,filename,dest,timeout=75):
     """Read own current run only; authenticated API redirect is followed
     anonymously, so the GitHub token is never given to object storage."""
     token=os.environ["GH_TOKEN"]
@@ -113,6 +113,23 @@ def download_artifact(name,filename,dest,timeout=120):
         if names!=[filename] or z.getinfo(filename).file_size>8192:
             raise RuntimeError("unexpected_artifact_contents")
         write_private(dest,z.read(filename))
+
+def download_artifact(name,filename,dest):
+    # Artifact objects can be listed before their ZIP is accessible.
+    # Retry transport/API failures only; malformed artifact stays fail closed.
+    retryable={"artifact_api_download_failed","artifact_not_available_or_size_invalid"}
+    for i in range(3):
+        try:return _download_artifact_once(name,filename,dest)
+        except RuntimeError as e:
+            reason=str(e)
+            if reason not in retryable:
+                print("Artifact rejected:",reason if reason in {"unexpected_artifact_contents","artifact_size_limit","artifact_redirect_invalid"} else "validation_failure",flush=True)
+                raise
+            print("Artifact retry",i+1,reason,flush=True)
+        except (OSError,urllib.error.URLError,zipfile.BadZipFile):
+            print("Artifact retry",i+1,"transient_transport_or_zip",flush=True)
+        time.sleep(3+i*3)
+    raise RuntimeError("artifact_exchange_exhausted")
 
 def prepare(folder,role):
     folder.mkdir(mode=0o700,exist_ok=True)
@@ -281,6 +298,8 @@ def send_media(root,binaries,key,wire,s):
                 try:
                     sender=sp.Popen([str(binaries/"srtla_send"),str(BASE),ADDRESSES["receive"][0],str(BASE+1),str(ips)],stdout=log,stderr=log)
                     if not control_ready(sender,BASE):raise OSError("sender not bound")
+                    # Same bounded SRTLA registration warmup as public-WAN feasibility.
+                    if stop.wait(2):break
                     client=wire.dial(BASE,key)
                     def ack_reader():
                         try:
