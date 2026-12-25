@@ -1,0 +1,65 @@
+name: Fredo SRTLA file source operator endpoint trial
+on:
+  push:
+    branches: ['lab/file-source-operator-20261225']
+    paths: ['lab/file_source_trial.py','lab/srt_stream_shim.cpp','.github/workflows/file-source-operator.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install free lab dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg iproute2 build-essential util-linux libsrt-gnutls-dev libgnutls28-dev nettle-dev pkg-config
+          ffmpeg -version | head -n 1
+          pkg-config --modversion srt
+      - name: Build upstream SRTLA and SRT stream adapter
+        run: |
+          git clone --no-checkout https://github.com/BELABOX/srtla.git "$RUNNER_TEMP/srtla"
+          git -C "$RUNNER_TEMP/srtla" checkout --detach 37862da3d0c13b46956efd3f88877053293d97d6
+          make -C "$RUNNER_TEMP/srtla" -j2
+          g++ -std=c++17 -shared -Wl,--no-undefined -fPIC -O2 lab/srt_stream_shim.cpp -o "$RUNNER_TEMP/fredo_srt.so" $(pkg-config --cflags --libs srt)
+          ldd "$RUNNER_TEMP/fredo_srt.so" | grep libsrt
+      - name: Build silent local video fixture
+        run: |
+          ffmpeg -nostdin -v error -f lavfi -i testsrc2=size=640x360:rate=50 -f lavfi -i anullsrc=r=48000:cl=stereo -t 10 -c:v libx264 -preset ultrafast -c:a aac "$RUNNER_TEMP/fixture.mp4"
+          python3 lab/file_source_trial.py prepare --input "$RUNNER_TEMP/fixture.mp4" --seconds 10 --work "$RUNNER_TEMP/prep"
+      - name: Execute separate sender/receiver entry points in namespace
+        run: |
+          sudo unshare --net bash -c 'set -eu
+          ip link set lo up
+          export FREDO_TRIAL_KEY=$(python3 -c "import secrets;print(secrets.token_hex(20))")
+          common=(--srtla-dir "$2" --shim "$3" --manifest "$4/prep/manifest.json" --delay 15)
+          for mode in single double; do
+            start=$(($(date +%s)+5))
+            python3 "$1" receive "${common[@]}" --start "$start" --listen-port 5000 --local-port 5001 --work "$4/rx-$mode" &
+            rx=$!
+            sleep 0.5
+            paths=(--path 127.0.0.2)
+            if [ "$mode" = double ]; then paths+=(--path 127.0.0.3); fi
+            set +e
+            python3 "$1" send "${common[@]}" --start "$start" --remote 127.0.0.1 --remote-port 5000 --local-port 5002 --work "$4/tx-$mode" --reference "$4/prep/reference.ts" --loopback-ci "${paths[@]}"
+            tx_status=$?
+            wait $rx
+            rx_status=$?
+            set -e
+            mkdir -p "$5"
+            cp "$4/rx-$mode/receiver-summary.json" "$5/$mode-receiver.json"
+            cp "$4/tx-$mode/sender-summary.json" "$5/$mode-sender.json"
+            [ "$tx_status" = 0 ] && [ "$rx_status" = 0 ] || exit 1
+          done' _ "$PWD/lab/file_source_trial.py" "$RUNNER_TEMP/srtla" "$RUNNER_TEMP/fredo_srt.so" "$RUNNER_TEMP" "$PWD/operator-results"
+      - name: Save aggregate only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: file-source-operator-results
+          path: operator-results/*.json
+          if-no-files-found: warn
+          retention-days: 7
