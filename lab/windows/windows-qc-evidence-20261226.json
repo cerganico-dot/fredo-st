@@ -1,0 +1,301 @@
+{
+  "run_id": 52026375399,
+  "job_id": 160862214015,
+  "artifact_id": 17942373502,
+  "tested_commit": "50bf434c105cd75bae82cbdbb5497c40b6565ec2",
+  "scope": "synthetic 5s 320x180 25fps H.264/AAC fixture; not user PC or physical SRT",
+  "results": {
+    "gap": {
+      "version": "0.1-lab",
+      "utc_checked": "2026-12-26T23:41:40.4713635Z",
+      "mode": "RECEIVER_QC_ONLY",
+      "capture": {
+        "file_name": "gap.ts",
+        "bytes": 222216,
+        "video": {
+          "decoded_frames": 124,
+          "first_pts_seconds": 1.48,
+          "last_pts_seconds": 6.44,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 1,
+          "max_pts_gap_seconds": 0.08000000000000007,
+          "estimated_missing_slots": 1,
+          "decoded_samples_per_channel": 0,
+          "nominal_fps": 25,
+          "width": 320,
+          "height": 180,
+          "codec": "h264"
+        },
+        "audio": {
+          "decoded_frames": 236,
+          "first_pts_seconds": 1.44,
+          "last_pts_seconds": 6.453333,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.021334000000000408,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 241664,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "decoder_exit_code": 0,
+        "decoder_error_lines": 0,
+        "receiver_qc_pass": false
+      },
+      "reference": null,
+      "comparison": null,
+      "verdict": "CHECK_FAILED_OR_INCONCLUSIVE",
+      "notes": [
+        "Receiver PTS cadence is not transport sequence integrity or source frame count. VFR and intentional cadence changes can create gaps.",
+        "FFplay dropped-frame counter and -noframedrop are not transport integrity proof.",
+        "No reference source means end-to-end losslessness is unproven. No network or upload."
+      ]
+    },
+    "mismatch": {
+      "version": "0.1-lab",
+      "utc_checked": "2026-12-26T23:41:41.3383232Z",
+      "mode": "DECODED_REFERENCE_COMPARISON",
+      "capture": {
+        "file_name": "gap.ts",
+        "bytes": 222216,
+        "video": {
+          "decoded_frames": 124,
+          "first_pts_seconds": 1.48,
+          "last_pts_seconds": 6.44,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 1,
+          "max_pts_gap_seconds": 0.08000000000000007,
+          "estimated_missing_slots": 1,
+          "decoded_samples_per_channel": 0,
+          "nominal_fps": 25,
+          "width": 320,
+          "height": 180,
+          "codec": "h264"
+        },
+        "audio": {
+          "decoded_frames": 236,
+          "first_pts_seconds": 1.44,
+          "last_pts_seconds": 6.453333,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.021334000000000408,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 241664,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "decoder_exit_code": 0,
+        "decoder_error_lines": 0,
+        "receiver_qc_pass": false
+      },
+      "reference": {
+        "file_name": "reference.ts",
+        "bytes": 246092,
+        "video": {
+          "decoded_frames": 125,
+          "first_pts_seconds": 1.48,
+          "last_pts_seconds": 6.44,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.040000000000000036,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 0,
+          "nominal_fps": 25,
+          "width": 320,
+          "height": 180,
+          "codec": "h264"
+        },
+        "audio": {
+          "decoded_frames": 236,
+          "first_pts_seconds": 1.458667,
+          "last_pts_seconds": 6.472,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.021334000000000408,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 241664,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "decoder_exit_code": 0,
+        "decoder_error_lines": 0,
+        "receiver_qc_pass": true
+      },
+      "comparison": {
+        "video_exact_decoded_sequence": false,
+        "audio_exact_decoded_pcm": true,
+        "capture_hash": {
+          "video_frame_count": 124,
+          "video_hash_sequence_sha256": "1803e52e7a92c83120fe6232062e6298e6e7fe65398d22eac28dabf7c573ba81",
+          "audio_pcm_s16le_sha256": "0b67cfe1c52c614b8bb0e912dd6282208c4fd58f310925f399a7166394262f7c"
+        },
+        "reference_hash": {
+          "video_frame_count": 125,
+          "video_hash_sequence_sha256": "20b95f8261af226f9ed7a08c5d17ce963790c8f4704668dc0d6f0cf33bc8ff85",
+          "audio_pcm_s16le_sha256": "0b67cfe1c52c614b8bb0e912dd6282208c4fd58f310925f399a7166394262f7c"
+        }
+      },
+      "verdict": "REFERENCE_MISMATCH_OR_INCONCLUSIVE",
+      "notes": [
+        "Receiver PTS cadence is not transport sequence integrity or source frame count. VFR and intentional cadence changes can create gaps.",
+        "FFplay dropped-frame counter and -noframedrop are not transport integrity proof.",
+        "No reference source means end-to-end losslessness is unproven. No network or upload."
+      ]
+    },
+    "clean": {
+      "version": "0.1-lab",
+      "utc_checked": "2026-12-26T23:41:36.821038Z",
+      "mode": "RECEIVER_QC_ONLY",
+      "capture": {
+        "file_name": "clean.ts",
+        "bytes": 246092,
+        "video": {
+          "decoded_frames": 125,
+          "first_pts_seconds": 1.48,
+          "last_pts_seconds": 6.44,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.040000000000000036,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 0,
+          "nominal_fps": 25,
+          "width": 320,
+          "height": 180,
+          "codec": "h264"
+        },
+        "audio": {
+          "decoded_frames": 236,
+          "first_pts_seconds": 1.458667,
+          "last_pts_seconds": 6.472,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.021334000000000408,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 241664,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "decoder_exit_code": 0,
+        "decoder_error_lines": 0,
+        "receiver_qc_pass": true
+      },
+      "reference": null,
+      "comparison": null,
+      "verdict": "PASS_RECEIVER_QC_ONLY",
+      "notes": [
+        "Receiver PTS cadence is not transport sequence integrity or source frame count. VFR and intentional cadence changes can create gaps.",
+        "FFplay dropped-frame counter and -noframedrop are not transport integrity proof.",
+        "No reference source means end-to-end losslessness is unproven. No network or upload."
+      ]
+    },
+    "exact": {
+      "version": "0.1-lab",
+      "utc_checked": "2026-12-26T23:41:38.7593893Z",
+      "mode": "DECODED_REFERENCE_COMPARISON",
+      "capture": {
+        "file_name": "clean.ts",
+        "bytes": 246092,
+        "video": {
+          "decoded_frames": 125,
+          "first_pts_seconds": 1.48,
+          "last_pts_seconds": 6.44,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.040000000000000036,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 0,
+          "nominal_fps": 25,
+          "width": 320,
+          "height": 180,
+          "codec": "h264"
+        },
+        "audio": {
+          "decoded_frames": 236,
+          "first_pts_seconds": 1.458667,
+          "last_pts_seconds": 6.472,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.021334000000000408,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 241664,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "decoder_exit_code": 0,
+        "decoder_error_lines": 0,
+        "receiver_qc_pass": true
+      },
+      "reference": {
+        "file_name": "reference.ts",
+        "bytes": 246092,
+        "video": {
+          "decoded_frames": 125,
+          "first_pts_seconds": 1.48,
+          "last_pts_seconds": 6.44,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.040000000000000036,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 0,
+          "nominal_fps": 25,
+          "width": 320,
+          "height": 180,
+          "codec": "h264"
+        },
+        "audio": {
+          "decoded_frames": 236,
+          "first_pts_seconds": 1.458667,
+          "last_pts_seconds": 6.472,
+          "missing_pts": 0,
+          "nonincreasing_pts": 0,
+          "cadence_gaps": 0,
+          "max_pts_gap_seconds": 0.021334000000000408,
+          "estimated_missing_slots": 0,
+          "decoded_samples_per_channel": 241664,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "decoder_exit_code": 0,
+        "decoder_error_lines": 0,
+        "receiver_qc_pass": true
+      },
+      "comparison": {
+        "video_exact_decoded_sequence": true,
+        "audio_exact_decoded_pcm": true,
+        "capture_hash": {
+          "video_frame_count": 125,
+          "video_hash_sequence_sha256": "20b95f8261af226f9ed7a08c5d17ce963790c8f4704668dc0d6f0cf33bc8ff85",
+          "audio_pcm_s16le_sha256": "0b67cfe1c52c614b8bb0e912dd6282208c4fd58f310925f399a7166394262f7c"
+        },
+        "reference_hash": {
+          "video_frame_count": 125,
+          "video_hash_sequence_sha256": "20b95f8261af226f9ed7a08c5d17ce963790c8f4704668dc0d6f0cf33bc8ff85",
+          "audio_pcm_s16le_sha256": "0b67cfe1c52c614b8bb0e912dd6282208c4fd58f310925f399a7166394262f7c"
+        }
+      },
+      "verdict": "PASS_REFERENCE_DECODED_COMPARISON",
+      "notes": [
+        "Receiver PTS cadence is not transport sequence integrity or source frame count. VFR and intentional cadence changes can create gaps.",
+        "FFplay dropped-frame counter and -noframedrop are not transport integrity proof.",
+        "No reference source means end-to-end losslessness is unproven. No network or upload."
+      ]
+    }
+  }
+}
