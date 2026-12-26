@@ -1,0 +1,37 @@
+{
+  "scope": "local UDP relay, SRT only; not bonding or real WAN",
+  "impairment_seconds": 0.75,
+  "srt_latency_seconds": 2.5,
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "cases": [
+    {
+      "case": "clear_control",
+      "receiver_exit": 0,
+      "expected_frames": 150,
+      "received_frames": 150,
+      "identical_decoded_frames": true,
+      "marker_at_receiver": true,
+      "datagrams": 1502,
+      "data_datagrams": 695,
+      "dropped": 0,
+      "dropped_data_datagrams": 0,
+      "marker_datagrams": 9,
+      "passed": true
+    },
+    {
+      "case": "encrypted_outage",
+      "receiver_exit": 0,
+      "expected_frames": 150,
+      "received_frames": 150,
+      "identical_decoded_frames": true,
+      "marker_at_receiver": true,
+      "datagrams": 1254,
+      "data_datagrams": 761,
+      "dropped": 66,
+      "dropped_data_datagrams": 66,
+      "marker_datagrams": 0,
+      "passed": true
+    }
+  ],
+  "passed": true
+}
