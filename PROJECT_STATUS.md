@@ -1,5 +1,5 @@
 # Estado coordinado — Fredo ST
-Actualizado 25/12/2026, 18:11 ART. Laboratorio experimental broadcast, no certificación hardware.
+Actualizado 26/12/2026, 20:38 ART.
 
 ## Evidencia
 - [Seguridad transporte](https://github.com/cerganico-dot/fredo-st/actions/runs/51687374711) 16/16, intentos no autorizados cero bytes.
@@ -17,3 +17,7 @@ Actualizado 25/12/2026, 18:11 ART. Laboratorio experimental broadcast, no certif
 - Separar modo directo de baja latencia y modo protegido con delay. Recuperación depende de buffer, capacidad y almacenamiento. Medir frames/hash/PTS, PCM, sincronismo, ARQ, margen, latencia, alarmas. No ocultar pérdidas.
 - Alternativas Go-IRL, IRL SRT Server, Polyemesis y sender Rust son candidatos pendientes, no sustitutos aprobados.
 - No duplicar ensayos largos ya aprobados; sin servicios pagos ni automatizaciones ChatGPT nuevas. Leer ramas de evidencia antes de cambios.
+
+## 26/12/2026 — puerta LAN Windows alcanzada (20:38 ART)
+Observación del usuario en el chat original: cámara Samsung mediante Larix (SRT caller) → receptor FFmpeg nativo Windows → monitor FFplay. Imagen y audio confirmados por el operador; estimó 1–2 s con SRT 400 ms y ~1 s con 200 ms. Esto es un reporte de usuario de latencia observada, no medición instrumental. Sin SDI, WSL ni mpv. No prueba 1080p50, ausencia de pérdida, WAN o bonding físico. El contador fd de FFplay es descarte del reproductor, no contador de pérdida de transporte; -noframedrop no demuestra integridad. No copiar claves de sesión/IP a documentación pública.
+Siguiente puerta: auditar TS recibido (frames decodificados, PTS, errores, audio); una grabación sola no demuestra ausencia de pérdidas extremo a extremo. Después referencia numerada/timecode sintética y comparación emisor/receptor, A/B 200/400 ms mismo bitrate, receptor Windows y monitor. Mantener perfil LAN bajo retardo separado del perfil protegido WAN D50 y de intercom/IFB.
