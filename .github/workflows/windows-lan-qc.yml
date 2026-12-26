@@ -1,0 +1,55 @@
+name: Fredo Windows receive-side QC
+on:
+  push:
+    branches: ['lab/windows-lan-qc-20261226']
+    paths: ['lab/windows/Audit-FredoCapture.ps1','.github/workflows/windows-lan-qc.yml']
+permissions:
+  contents: read
+jobs:
+  windows-qc:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ensure FFmpeg and FFprobe
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress; if ($LASTEXITCODE -ne 0) { throw 'FFmpeg install failed' } }
+          ffmpeg -version | Select-Object -First 1
+          ffprobe -version | Select-Object -First 1
+      - name: Create controlled nonmusical test clips and qualify Windows PowerShell 5 receiver QC
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory evidence | Out-Null
+          ffmpeg -hide_banner -v error -f lavfi -i 'testsrc2=size=320x180:rate=25' -f lavfi -i 'sine=frequency=997:sample_rate=48000' -t 5 -c:v libx264 -pix_fmt yuv420p -g 25 -c:a aac -f mpegts evidence/clean.ts
+          if ($LASTEXITCODE -ne 0) { throw 'fixture generation failed' }
+          ffmpeg -hide_banner -v error -i evidence/clean.ts -vf 'select=not(eq(n\,50))' -fps_mode vfr -c:v libx264 -pix_fmt yuv420p -c:a copy -f mpegts evidence/gap.ts
+          if ($LASTEXITCODE -ne 0) { throw 'gap fixture generation failed' }
+          Copy-Item evidence/clean.ts evidence/reference.ts
+          $script = Join-Path $PWD 'lab/windows/Audit-FredoCapture.ps1'
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -CapturePath evidence/clean.ts -ReportPath evidence/clean.json
+          if ($LASTEXITCODE -ne 0) { throw 'clean receiver QC failed' }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -CapturePath evidence/clean.ts -ReferencePath evidence/reference.ts -ReportPath evidence/exact.json
+          if ($LASTEXITCODE -ne 0) { throw 'exact reference comparison failed' }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -CapturePath evidence/gap.ts -ReportPath evidence/gap.json
+          if ($LASTEXITCODE -eq 0) { throw 'gap was incorrectly approved' }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -CapturePath evidence/gap.ts -ReferencePath evidence/reference.ts -ReportPath evidence/mismatch.json
+          if ($LASTEXITCODE -eq 0) { throw 'reference mismatch was incorrectly approved' }
+          $clean = Get-Content evidence/clean.json -Raw | ConvertFrom-Json
+          $exact = Get-Content evidence/exact.json -Raw | ConvertFrom-Json
+          $gap = Get-Content evidence/gap.json -Raw | ConvertFrom-Json
+          $mismatch = Get-Content evidence/mismatch.json -Raw | ConvertFrom-Json
+          if ($clean.capture.video.decoded_frames -ne 125 -or $clean.verdict -ne 'PASS_RECEIVER_QC_ONLY') { throw 'clean measurement differs' }
+          if (!$exact.comparison.video_exact_decoded_sequence -or !$exact.comparison.audio_exact_decoded_pcm) { throw 'exact comparison insufficient' }
+          if ($gap.capture.video.decoded_frames -ne 124 -or $gap.capture.video.cadence_gaps -lt 1) { throw 'injected gap not detected' }
+          if ($mismatch.comparison.video_exact_decoded_sequence) { throw 'mismatch not detected' }
+          Write-Host ('QC_RESULT ' + (@{clean=$clean;exact=$exact;gap=$gap;mismatch=$mismatch}|ConvertTo-Json -Depth 12 -Compress))
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-receiver-qc-json
+          path: evidence/*.json
+          retention-days: 7
