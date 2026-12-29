@@ -1,5 +1,5 @@
 # Estado coordinado — Fredo ST
-Actualizado 26/12/2026, 20:38 ART.
+Actualizado 29/12/2026, 20:37 ART.
 
 ## Evidencia
 - [Seguridad transporte](https://github.com/cerganico-dot/fredo-st/actions/runs/51687374711) 16/16, intentos no autorizados cero bytes.
@@ -24,3 +24,6 @@ Siguiente puerta: auditar TS recibido (frames decodificados, PTS, errores, audio
 
 ## Windows QC helper — 20:42 ART
 [Audit-FredoCapture.ps1](https://github.com/cerganico-dot/fredo-st/blob/lab/windows-lan-qc-20261226/lab/windows/Audit-FredoCapture.ps1) and [operator guide](https://github.com/cerganico-dot/fredo-st/blob/lab/windows-lan-qc-20261226/lab/windows/RECEIVER-QC.md) now test local saved TS, decoded cadence/audio/errors and optional comparable reference. [Windows CI 52026375399](https://github.com/cerganico-dot/fredo-st/actions/runs/52026375399) passed 4 cases, Windows PowerShell 5: clean 125 frames/0 gaps, 241664 audio samples; exact reference matches video/audio; injected gap 124 frames, 1 missing nominal slot detected despite zero decoder errors; mismatch refused with audio exact/video different. Synthetic 5s fixture only, no user's recording and no physical SRT test. Next run audit on saved Windows receive TS; report receiver QC, not end-to-end no-loss. No new task or deployment.
+
+## 29/12 — colaboración abierta, revisión externa gratuita (20:37 ART)
+Fran quiere software de código abierto que pueda modificar la comunidad, con funciones comparables a LiveU/TVU, y que ChatGPT actúe como director, delegando procesamiento pesado en terceros gratuitos. La [revisión OpenRouter 52533256811](https://github.com/cerganico-dot/quantedge-dev-agent/actions/runs/52533256811) fue exitosa: modelo NVIDIA Nemotron free, costo de inferencia reportado 0, [artefacto 18150635925](https://github.com/cerganico-dot/quantedge-dev-agent/actions/runs/52533256811/artifacts/18150635925). Es una revisión de propuestas sin ejecución de pruebas de transporte, no validación de código. Consumirla una sola vez, evaluar sus propuestas contra el baseline verificado de arriba y continuar con CI determinista; no otra llamada IA para repetir un resumen. Comparar componente alternativo (p.ej., receptor IRL SRT Server) con fuente, trazas de pérdida, configuración y criterios iguales; registrar resultados y licencias/dependencias antes de recomendar reemplazos. No afirmar bonding físico, latencia ni integridad de fuente real hasta evidencia. No divulgar claves, IP privadas ni material no autorizado. Mantener la tarea existente sin aumentar frecuencia ni gastos.
