@@ -281,7 +281,7 @@ def case(root, source, expected, binaries, scenario, base, latency_ms):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--srtla-dir", required=True)
-    parser.add_argument("--latency-ms", type=int, required=True, choices=(200,400,1200))
+    parser.add_argument("--latency-ms", type=int, required=True, choices=(200,400,600,800,1200))
     parser.add_argument("--output", default="srtla-resilience-summary.json")
     cfg = parser.parse_args()
     binaries = pathlib.Path(cfg.srtla_dir).resolve()

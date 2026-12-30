@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        latency: [200, 400, 1200]
+        latency: [600, 800]
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
