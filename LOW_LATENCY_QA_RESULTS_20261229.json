@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-29 ART",
+  "ci_run": "https://github.com/cerganico-dot/fredo-st/actions/runs/52657858570",
+  "artifact_ids": {
+    "200": 18201403125,
+    "400": 18202078753,
+    "1200": 18201398180
+  },
+  "scope": "synthetic video 720p30, two logical paths, no audio or measured glass-to-glass latency; frame_count is receiver decoded count, not an isolated network packet loss metric",
+  "profiles": [
+    {
+      "latency": 400,
+      "passed": false,
+      "checks": [
+        {
+          "scenario": "healthy",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 0,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        },
+        {
+          "scenario": "loss5",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 176,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        },
+        {
+          "scenario": "blackout",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 301,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        },
+        {
+          "scenario": "dual500",
+          "expected_frames": 420,
+          "frame_count": 134,
+          "frame_hashes_match": false,
+          "fault_delivered": true,
+          "injected_data_loss": 107,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "latency": 200,
+      "passed": false,
+      "checks": [
+        {
+          "scenario": "healthy",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 0,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.298,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        },
+        {
+          "scenario": "loss5",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 176,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.298,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        },
+        {
+          "scenario": "blackout",
+          "expected_frames": 420,
+          "frame_count": 135,
+          "frame_hashes_match": false,
+          "fault_delivered": true,
+          "injected_data_loss": 271,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": false
+        },
+        {
+          "scenario": "dual500",
+          "expected_frames": 420,
+          "frame_count": 134,
+          "frame_hashes_match": false,
+          "fault_delivered": true,
+          "injected_data_loss": 112,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "latency": 1200,
+      "passed": true,
+      "checks": [
+        {
+          "scenario": "healthy",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 0,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        },
+        {
+          "scenario": "loss5",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 187,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        },
+        {
+          "scenario": "blackout",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 275,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        },
+        {
+          "scenario": "dual500",
+          "expected_frames": 420,
+          "frame_count": 420,
+          "frame_hashes_match": true,
+          "fault_delivered": true,
+          "injected_data_loss": 114,
+          "both_paths_pre": true,
+          "max_receiver_progress_gap_seconds": 0.299,
+          "receiver_rc": 0,
+          "relay_error": null,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
