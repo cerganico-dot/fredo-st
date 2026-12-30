@@ -1,0 +1,80 @@
+name: Fredo ST Kaggle codec laboratory
+on:
+  push:
+    branches:
+      - 'lab/kaggle-codec-20261229'
+    paths:
+      - 'lab/kaggle_codec_benchmark.py'
+      - '.github/workflows/kaggle-codec-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproducible-ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python3 lab/kaggle_codec_benchmark.py --output fredo-codec-benchmark.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fredo-codec-ci
+          path: fredo-codec-benchmark.json
+          if-no-files-found: warn
+          retention-days: 7
+  kaggle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify dedicated Fredo credential
+        run: |
+          test -n "$KAGGLE_API_TOKEN" || { echo "BLOCKED: missing Fredo repository Kaggle token; do not copy another project's secrets"; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --upgrade kaggle
+      - name: Submit isolated private CPU notebook
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,shutil
+          from kaggle.api.kaggle_api_extended import KaggleApi
+          api=KaggleApi(); api.authenticate()
+          user=api.config_values.get("username") or os.getenv("KAGGLE_USERNAME")
+          if not user: raise RuntimeError("Kaggle username unresolved")
+          slug="fredo-st-codec-lab-20261229"
+          folder=pathlib.Path("kernel");folder.mkdir(exist_ok=True)
+          shutil.copyfile("lab/kaggle_codec_benchmark.py",folder/"main.py")
+          (folder/"kernel-metadata.json").write_text(json.dumps({"id":f"{user}/{slug}","title":"Fredo ST Codec Lab","code_file":"main.py","language":"python","kernel_type":"script","is_private":True,"enable_gpu":False,"enable_internet":False,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}))
+          with open(os.environ["GITHUB_ENV"],"a") as f:f.write(f"KERNEL_ID={user}/{slug}\n")
+          PY
+          kaggle kernels push -p kernel
+      - name: Retrieve actual evidence
+        run: |
+          for i in $(seq 1 40); do
+            status=$(kaggle kernels status "$KERNEL_ID")
+            echo "$status"
+            if echo "$status" | grep -qi 'complete'; then
+              kaggle kernels output "$KERNEL_ID" -p results
+              test -f results/fredo-codec-benchmark.json
+              exit 0
+            fi
+            if echo "$status" | grep -Eqi 'error|failed|cancel'; then exit 1; fi
+            sleep 25
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fredo-kaggle-codec
+          path: results/fredo-codec-benchmark.json
+          if-no-files-found: warn
+          retention-days: 7
