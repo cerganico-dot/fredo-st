@@ -34,7 +34,8 @@ class Feed:
     def status(self):
         with self.cv:
             now=time.time(); samples=list(self.rate_samples); span=samples[-1][0]-samples[0][0] if len(samples)>1 else 0
-            rate=round(sum(n for _,n in samples[1:])*8/span/1e6,2) if span>=1 and not self.ended else None
+            # Fixed 15-frame GOP at 30 fps, one fMP4 fragment per GOP; exclude first fragment.
+            rate=round(sum(n for _,n in samples[1:])*8/((len(samples)-1)*0.5)/1e6,2) if len(samples)>=3 and not self.ended else None
             return {'target_video_mbps':self.target_mbps,'generated_payload_mbps':rate,'service':'Fredo ST','protocol':'SRT → fragmented MP4/MSE','fragments':self.seq,'source_ended':self.ended,'receivers':[{**v,'age_s':round(now-v['seen'],1)} for v in self.clients.values() if now-v['seen']<15]}
 
 def make_handler(feed, token, allowed):

@@ -33,7 +33,7 @@ try:
         return {'id':name,'fragments':fragments,'audio_video_decoded':True}
     with concurrent.futures.ThreadPoolExecutor(2) as ex: rows=list(ex.map(viewer,['pc','tablet']))
     time.sleep(4)
-    status=json.loads(req('/api/status').read()); assert len(status['receivers'])==2; assert status['target_video_mbps']==int(os.environ.get('FREDO_TEST_BITRATE','4')); assert status['generated_payload_mbps'] and .7*status['target_video_mbps'] <= status['generated_payload_mbps'] <= 1.4*status['target_video_mbps']
+    status=json.loads(req('/api/status').read()); assert len(status['receivers'])==2; assert status['target_video_mbps']==int(os.environ.get('FREDO_TEST_BITRATE','4')); assert status['generated_payload_mbps'] and .7*status['target_video_mbps'] <= status['generated_payload_mbps'] <= 1.4*status['target_video_mbps'], status
     print(json.dumps({'scope':'two simulated HTTP clients; actual local SRT pipeline; no physical tablet or 5G','unauthorized_rejected':True,'non_allowlisted_source_rejected':True,'clients':rows,'metrics_receivers':len(status['receivers']),'target_video_mbps':status['target_video_mbps'],'generated_payload_mbps':status['generated_payload_mbps'],'passed':True},indent=2))
 finally:
     proc.send_signal(signal.SIGINT)
