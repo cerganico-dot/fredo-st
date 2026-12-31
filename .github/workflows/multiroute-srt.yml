@@ -1,0 +1,23 @@
+name: Fredo ST multiroute SRT isolation
+on:
+  push:
+    branches: ['lab/multiroute-srt-20261231']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  six-routes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python3 -m py_compile multiroute/node.py multiroute/test.py
+      - run: set -o pipefail; python3 multiroute/test.py | tee multiroute-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multiroute-report
+          path: multiroute-report.json
