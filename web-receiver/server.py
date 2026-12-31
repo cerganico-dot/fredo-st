@@ -1,5 +1,5 @@
 """Fredo ST prototype: encrypted local SRT ingest, Web MSE fan-out over private HTTPS."""
-import argparse, base64, collections, getpass, json, pathlib, secrets, struct, subprocess, threading, time
+import argparse, base64, collections, getpass, ipaddress, json, pathlib, secrets, struct, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT=pathlib.Path(__file__).resolve().parent
@@ -34,11 +34,13 @@ class Feed:
         with self.cv:
             now=time.time(); return {'service':'Fredo ST','protocol':'SRT → fragmented MP4/MSE','fragments':self.seq,'source_ended':self.ended,'receivers':[{**v,'age_s':round(now-v['seen'],1)} for v in self.clients.values() if now-v['seen']<15]}
 
-def make_handler(feed, token):
+def make_handler(feed, token, allowed):
     auth='Basic '+base64.b64encode(('fredo:'+token).encode()).decode()
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*_): pass
         def authorized(self):
+            if self.client_address[0] not in allowed:
+                self.send_response(403); self.send_header('Content-Length','0'); self.end_headers(); return False
             if secrets.compare_digest(self.headers.get('Authorization','').encode(),auth.encode()): return True
             self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="Fredo ST"'); self.send_header('Content-Length','0'); self.end_headers(); return False
         def send(self, payload, typ='application/json', status=200):
@@ -84,24 +86,32 @@ def make_handler(feed, token):
             except (ValueError,TypeError,KeyError): return self.send(b'bad metrics','text/plain',400)
     return Handler
 
-def start(port, token, feed):
-    server=ThreadingHTTPServer(('127.0.0.1',port),make_handler(feed,token)); server.daemon_threads=True; return server
+def start(port, token, feed, bind='127.0.0.1', allowed=()):
+    server=ThreadingHTTPServer((bind,port),make_handler(feed,token,{bind,*allowed})); server.daemon_threads=True; return server
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('video',nargs='?',help='MP4 local, omit for test pattern'); p.add_argument('--port',type=int,default=8765); p.add_argument('--srt-port',type=int,default=19000); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('video',nargs='?',help='MP4 local, omit for test pattern'); p.add_argument('--port',type=int,default=8765); p.add_argument('--srt-port',type=int,default=19000); p.add_argument('--bind',default='127.0.0.1',help='IPv4 LAN address for router WireGuard'); p.add_argument('--allow',action='append',default=[],help='exact authorized source IPv4; repeat if needed'); a=p.parse_args()
+    private_nets=[ipaddress.IPv4Network(n) for n in ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','100.64.0.0/10')]
+    try:
+        for address in [a.bind,*a.allow]:
+            ip=ipaddress.IPv4Address(address)
+            if address!='127.0.0.1' and not any(ip in n for n in private_nets): raise ValueError()
+    except ValueError: p.error('Only exact private IPv4 addresses are accepted')
+    if a.bind!='127.0.0.1' and not a.allow: p.error('LAN binding requires at least one --allow source IPv4')
     if a.video and not pathlib.Path(a.video).is_file(): p.error('video not found')
     token=secrets.token_urlsafe(18); key=secrets.token_hex(20)
     opts=f'latency=600000&enforced_encryption=1&pbkeylen=32&passphrase={key}'
     url=f'srt://127.0.0.1:{a.srt_port}?mode='
     ff=['ffmpeg','-nostdin','-hide_banner','-loglevel','error']
+    feed=Feed(); server=start(a.port,token,feed,a.bind,a.allow); tx=None
     rx=subprocess.Popen(ff+['-i',url+'listener&'+opts,'-map','0:v:0','-map','0:a:0','-c','copy','-bsf:a','aac_adtstoasc','-movflags','+frag_keyframe+delay_moov+default_base_moof','-f','mp4','pipe:1'],stdout=subprocess.PIPE)
-    feed=Feed(); threading.Thread(target=feed.publish,args=(rx.stdout,),daemon=True).start(); server=start(a.port,token,feed); tx=None
+    threading.Thread(target=feed.publish,args=(rx.stdout,),daemon=True).start()
     try:
         time.sleep(0.8)
         if a.video: inputs=['-re','-stream_loop','-1','-i',a.video]; mapping=['-map','0:v:0','-map','0:a:0']
         else: inputs=['-re','-f','lavfi','-i','testsrc2=size=1280x720:rate=30','-re','-f','lavfi','-i','sine=frequency=800:sample_rate=48000']; mapping=['-map','0:v:0','-map','1:a:0']
         tx=subprocess.Popen(ff+inputs+mapping+['-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1','-r','30','-c:v','libx264','-profile:v','main','-level:v','3.1','-pix_fmt','yuv420p','-preset','veryfast','-tune','zerolatency','-g','15','-keyint_min','15','-sc_threshold','0','-bf','0','-b:v','2M','-c:a','aac','-b:a','96k','-ar','48000','-ac','2','-f','mpegts',url+'caller&'+opts])
-        print(f'Fredo ST: http://127.0.0.1:{a.port}/\nUser: fredo\nSession password: {token}\nFor remote access use private HTTPS VPN proxy; do not expose this HTTP port.',flush=True)
+        print(f'Fredo ST: http://{a.bind}:{a.port}/\nUser: fredo\nSession password: {token}\nPrivate network only: never forward this HTTP port to the internet.',flush=True)
         server.serve_forever()
     except KeyboardInterrupt: pass
     finally:

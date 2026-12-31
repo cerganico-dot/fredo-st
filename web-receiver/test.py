@@ -1,4 +1,4 @@
-import signal, base64, concurrent.futures, json, pathlib, re, subprocess, sys, tempfile, time, urllib.request, urllib.error, socket
+import http.client, signal, base64, concurrent.futures, json, pathlib, re, subprocess, sys, tempfile, time, urllib.request, urllib.error, socket
 ROOT=pathlib.Path(__file__).resolve().parent
 port=18765
 proc=subprocess.Popen([sys.executable,'-u',str(ROOT/'server.py'),'--port',str(port),'--srt-port','19123'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
@@ -13,6 +13,8 @@ try:
     try: urllib.request.urlopen(base+'/live',timeout=2); raise AssertionError('unauthorized stream')
     except urllib.error.HTTPError as e: assert e.code==401
     assert b'Fredo ST' in req('/').read()
+    denied=http.client.HTTPConnection('127.0.0.1',port,source_address=('127.0.0.2',0),timeout=5)
+    denied.request('GET','/api/status',headers={'Authorization':auth}); assert denied.getresponse().status==403; denied.close()
     def viewer(name):
         with req('/live') as stream:
             # Read complete boxes and exactly three fragments per client.
@@ -31,7 +33,7 @@ try:
         return {'id':name,'fragments':fragments,'audio_video_decoded':True}
     with concurrent.futures.ThreadPoolExecutor(2) as ex: rows=list(ex.map(viewer,['pc','tablet']))
     status=json.loads(req('/api/status').read()); assert len(status['receivers'])==2
-    print(json.dumps({'scope':'two simulated HTTP clients; actual local SRT pipeline; no physical tablet or 5G','unauthorized_rejected':True,'clients':rows,'metrics_receivers':len(status['receivers']),'passed':True},indent=2))
+    print(json.dumps({'scope':'two simulated HTTP clients; actual local SRT pipeline; no physical tablet or 5G','unauthorized_rejected':True,'non_allowlisted_source_rejected':True,'clients':rows,'metrics_receivers':len(status['receivers']),'passed':True},indent=2))
 finally:
     proc.send_signal(signal.SIGINT)
     try: proc.wait(timeout=5)
