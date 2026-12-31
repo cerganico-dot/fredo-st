@@ -20,7 +20,11 @@ try:
                 print(page.evaluate('''() => ({status:document.querySelector('#status').textContent, error:document.querySelector('video').error?.message, ready:document.querySelector('video').readyState, paused:document.querySelector('video').paused, time:document.querySelector('video').currentTime, ranges:Array.from({length:document.querySelector('video').buffered.length},(_,i)=>[document.querySelector('video').buffered.start(i),document.querySelector('video').buffered.end(i)]), mse:MediaSource.isTypeSupported('video/mp4; codecs="avc1.4d4029, mp4a.40.2"')})'''),flush=True); raise
             rows.append(page.evaluate('''() => ({frames:document.querySelector('video').getVideoPlaybackQuality().totalVideoFrames,dropped:document.querySelector('video').getVideoPlaybackQuality().droppedVideoFrames, current:document.querySelector('video').currentTime})'''))
         pages[0].wait_for_function("document.querySelector('#receivers').textContent==='2'",timeout=8000)
-        print(json.dumps({'scope':'two Chromium browser sessions, LAN loopback only','clients':rows,'passed':True},indent=2));b.close()
+        operator=contexts[0].new_page();operator.goto('http://127.0.0.1:18766/operator');operator.wait_for_function('document.querySelector("#phase").textContent==="En vivo"')
+        operator.locator('#bitrate').fill('8');operator.locator('#resolution').select_option('1080p30');operator.locator('#preset').select_option('ultrafast');operator.get_by_role('button',name='Aplicar compresión').click()
+        operator.wait_for_function('document.querySelector("#target").textContent==="8 Mbps" && document.querySelector("#phase").textContent==="En vivo"',timeout=30000)
+        for page in pages: page.wait_for_function('reconnects>0 && document.querySelector("video").videoWidth===1920 && document.querySelector("video").getVideoPlaybackQuality().totalVideoFrames>30',timeout=35000)
+        print(json.dumps({'scope':'two Chromium browser sessions, LAN loopback only','clients':rows,'operator_reconfiguration':True,'both_reconnected_at_1080p':True,'passed':True},indent=2));b.close()
 finally:
     p.send_signal(signal.SIGINT)
     try:p.wait(timeout=7)

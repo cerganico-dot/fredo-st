@@ -34,3 +34,7 @@ Sin Tailscale. Identificá la IPv4 LAN de la PC y la IPv4 exacta del túnel de A
 ## Selección de bitrate
 
 `python server.py --bitrate-mbps 4` (valores enteros de 4 a 22, por defecto 4). CBR de video H.264 720p30, nivel 4.1, con audio y encapsulado adicionales. El panel muestra objetivo y flujo fMP4 generado aproximado, no ancho de banda disponible ni tráfico de VPN. Cambiar requiere reiniciar transmisor. Cada receptor recibe la señal completa; la salida total depende de los receptores remotos. No es bitrate adaptativo aún.
+
+## Panel de operación
+
+Abrí `http://IP_PC:8765/operator` desde la misma PC del servidor. El panel muestra fuente, bitrate objetivo, bitrate codificado estimado, IP, buffer, cuadros, descartes y reconexiones de cada navegador. Solo el origen local del servidor (además de autenticar contraseña y token de control) puede aplicar cambios; el receptor Android tiene acceso de vista solamente. Configuraciones: 4–22 Mbps, 720p30 o 1080p30, preset ultrafast/veryfast/fast, H.264/AAC CBR. Aplicar reinicia FFmpeg/SRT, el archivo vuelve al inicio y los navegadores intentan reconectarse. No es un cambio sin cortes. Estimación de bitrate por duración nominal GOP; no mide ancho de banda de la red ni latencia total.
