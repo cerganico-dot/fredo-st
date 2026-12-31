@@ -1,0 +1,28 @@
+# Fredo ST · receptor web experimental 0.1
+
+Objetivo: una fuente MP4 o patrón sintético, ingreso SRT AES-256 en loopback, salida fMP4 en dos navegadores autenticados (PC y tableta). No es bonding ni WebRTC; el transporte hacia el navegador es HTTP y se protege mediante HTTPS en una red privada. No se promete latencia inferior a 1 s. El navegador debe admitir MSE H.264/AAC. No hay reproducción de material de terceros en las pruebas: el patrón y el tono son generados localmente.
+
+## Windows (PowerShell)
+
+Requisitos: Python 3 y FFmpeg con SRT, libx264 y AAC en PATH. El MP4 debe tener audio y video. Abrí PowerShell dentro de esta carpeta:
+
+```powershell
+python .\server.py
+# O bien, para un video propio:
+python .\server.py 'C:\videos\MiVideo.mp4'
+```
+
+Abrí http://127.0.0.1:8765/ en la PC. Usuario `fredo`, contraseña aleatoria mostrada por el servidor. Pulsá Conectar y, si el navegador bloquea el sonido, reproducir dentro del video. No pegues la contraseña en chats ni enlaces.
+
+### Tableta 5G
+
+Usá una red Tailscale privada (PC y tableta vinculadas a la misma tailnet, con autorización de esos equipos); el servidor HTTP escucha únicamente en localhost. En otra PowerShell, comprobá `tailscale status` y `tailscale serve status`. Si ya hay un servicio HTTPS en esa PC, no lo sobrescribas. En una PC sin configuración Serve existente, ejecutá `tailscale serve --bg http://127.0.0.1:8765` y seguí las instrucciones si requiere habilitar HTTPS. Abrí en la tableta la URL HTTPS que imprime. No uses Funnel, no abras puertos del router. Apagá Wi-Fi en la tableta, confirmá 5G y conectá Tailscale. Usá el mismo usuario y contraseña del proceso. Al terminar, detené el servidor con Ctrl+C; si configuraste Serve exclusivamente para Fredo, desactivalo con `tailscale serve --https=443 off`. Si no hay 5G directo, un hotspot celular sirve para la prueba, pero se anota esa topología.
+
+## Evidencia a registrar
+
+- Dos IDs distintos, activos y con cuadros decodificados; reconexiones y cuadros descartados reportados por cada navegador. Métricas autoinformadas, no prueba de pérdida de paquetes SRT ni de todos los cuadros de origen.
+- Buffer de video no equivale al retardo total. Para medir retardo cámara-pantalla se necesita un reloj o marcador en la fuente y medición independiente. Patrón sintético permite verificar movimiento y sonido, no latencia exacta.
+- Una sesión que se desconecta vuelve a pedir init y último fragmento. Si cliente se queda atrás, la sesión se corta explícitamente; no garantiza reproducción sin saltos. Si se corta la fuente, hay que reiniciar el proceso.
+- CI ejecuta dos clientes HTTP y dos navegadores de escritorio. No sustituye la prueba en equipo físico y 5G.
+
+Ruta privada HTTPS: https://tailscale.com/docs/reference/tailscale-cli/serve

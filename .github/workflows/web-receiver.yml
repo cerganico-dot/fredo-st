@@ -1,0 +1,23 @@
+name: Fredo ST web receiver
+on:
+  push:
+    branches: ['lab/web-receiver-20261230']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python3 -m py_compile web-receiver/server.py web-receiver/test.py && python3 web-receiver/test.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python3 -m pip install playwright
+      - run: CHROME_BIN="$(command -v google-chrome)" python3 web-receiver/test_browser.py
