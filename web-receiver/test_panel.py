@@ -10,7 +10,7 @@ remote.request('GET','/',headers={'Authorization':auth}); response=remote.getres
 remote=http.client.HTTPConnection('127.0.0.1',web.server_port,source_address=('127.0.0.2',0),timeout=5)
 remote.request('GET','/operator',headers={'Authorization':auth}); assert remote.getresponse().status==403; remote.close()
 remote=http.client.HTTPConnection('127.0.0.1',web.server_port,source_address=('127.0.0.2',0),timeout=5)
-remote.request('POST','/api/control',body=json.dumps(dict(bitrate_mbps=8,resolution='1080p30',preset='ultrafast')),headers={'Authorization':auth,'X-Fredo-Control':control.csrf,'Content-Type':'application/json'}); assert remote.getresponse().status==403;remote.close();web.shutdown();web.server_close();control.close()
+remote.request('POST','/api/control',body=json.dumps(dict(bitrate_mbps=8,resolution='1080p60',preset='ultrafast')),headers={'Authorization':auth,'X-Fredo-Control':control.csrf,'Content-Type':'application/json'}); assert remote.getresponse().status==403;remote.close();web.shutdown();web.server_close();control.close()
 proc=subprocess.Popen([sys.executable,'-u',str(root/'server.py'),'--port','18767','--srt-port','19125'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
 try:
     for _ in range(3):
@@ -32,7 +32,7 @@ try:
         raise AssertionError('source did not restart')
     initial=ready(1); assert initial['target_video_mbps']==4
     page=request('/operator').read().decode(); csrf=re.search(r"const csrf='([^']+)'",page)[1]
-    cfg={'bitrate_mbps':8,'resolution':'1080p30','preset':'ultrafast'}
+    cfg={'bitrate_mbps':8,'resolution':'1080p60','preset':'ultrafast'}
     for body,key,code in [(cfg,None,403),({**cfg,'bitrate_mbps':23},csrf,400)]:
         try: request('/api/control',body,key);raise AssertionError('invalid change accepted')
         except urllib.error.HTTPError as e: assert e.code==code
@@ -45,7 +45,7 @@ try:
             h=r.read(8);assert len(h)==8;n,t=struct.unpack('>I4s',h);assert 8<=n<16*1024*1024;data+=h+r.read(n-8);count+=t==b'mdat'
     with tempfile.TemporaryDirectory() as d:
         clip=pathlib.Path(d)/'new.mp4';clip.write_bytes(data)
-        meta=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,width,height','-of','json',str(clip)]));v=next(s for s in meta['streams'] if s['codec_type']=='video');assert (v['width'],v['height'])==(1920,1080);assert any(s['codec_type']=='audio' for s in meta['streams']);subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(clip),'-f','null','-'],check=True,timeout=20)
+        meta=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,width,height,r_frame_rate','-of','json',str(clip)]));v=next(s for s in meta['streams'] if s['codec_type']=='video');assert (v['width'],v['height'])==(1920,1080) and v['r_frame_rate']=='60/1',v;assert any(s['codec_type']=='audio' for s in meta['streams']);subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(clip),'-f','null','-'],check=True,timeout=20)
     print(json.dumps({'remote_viewer_allowed_control_denied':True,'csrf_rejected':True,'invalid_bitrate_rejected':True,'generation_before':initial['generation'],'generation_after':changed['generation'],'config_after':changed['configuration'],'estimated_mbps':changed['generated_payload_mbps'],'new_audio_video_decoded':True,'passed':True},indent=2))
 finally:
     proc.send_signal(signal.SIGINT)

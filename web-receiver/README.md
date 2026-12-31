@@ -38,3 +38,7 @@ Sin Tailscale. Identificá la IPv4 LAN de la PC y la IPv4 exacta del túnel de A
 ## Panel de operación
 
 Abrí `http://IP_PC:8765/operator` desde la misma PC del servidor. El panel muestra fuente, bitrate objetivo, bitrate codificado estimado, IP, buffer, cuadros, descartes y reconexiones de cada navegador. Solo el origen local del servidor (además de autenticar contraseña y token de control) puede aplicar cambios; el receptor Android tiene acceso de vista solamente. Configuraciones: 4–22 Mbps, 720p30 o 1080p30, preset ultrafast/veryfast/fast, H.264/AAC CBR. Aplicar reinicia FFmpeg/SRT, el archivo vuelve al inicio y los navegadores intentan reconectarse. No es un cambio sin cortes. Estimación de bitrate por duración nominal GOP; no mide ancho de banda de la red ni latencia total.
+
+## Broadcast Full HD
+
+El formato predeterminado ahora es 1080p29.97. Opciones de operación: 1080p29.97 (30000/1001), 30, 50, 59.94 (60000/1001) y 60, con 720p30 de respaldo. Se usa H.264 Main nivel 4.2, AAC, GOP de ~0.5 s, 4–22 Mbps CBR. `--format 1080p60 --preset ultrafast` selecciona el perfil al inicio. Cambiar en el panel reinicia la señal. Una fuente de menos fps no adquiere movimiento genuino al subir la salida (duplicación/retiming). Las pruebas de software no garantizan que la CPU del PC ni el enlace 5G sostengan 60 fps en vivo. Bond Bunny es un emisor SRTLA Android externo, candidato para la siguiente prueba de bonding; no es parte del receptor web ni se incluye su código.

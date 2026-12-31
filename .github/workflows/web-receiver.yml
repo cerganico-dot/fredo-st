@@ -10,9 +10,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rate: [4, 22]
+        include:
+          - {rate: 4, format: '1080p2997'}
+          - {rate: 8, format: '1080p30'}
+          - {rate: 12, format: '1080p50'}
+          - {rate: 18, format: '1080p5994'}
+          - {rate: 22, format: '1080p60'}
     env:
       FREDO_TEST_BITRATE: '${{ matrix.rate }}'
+      FREDO_TEST_FORMAT: '${{ matrix.format }}'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -23,9 +29,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rate: [4, 22]
+        include:
+          - {rate: 4, format: '1080p2997'}
+          - {rate: 22, format: '1080p60'}
     env:
       FREDO_TEST_BITRATE: '${{ matrix.rate }}'
+      FREDO_TEST_FORMAT: '${{ matrix.format }}'
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
