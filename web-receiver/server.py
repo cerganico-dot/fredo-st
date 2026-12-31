@@ -94,7 +94,7 @@ def main():
     opts=f'latency=600000&enforced_encryption=1&pbkeylen=32&passphrase={key}'
     url=f'srt://127.0.0.1:{a.srt_port}?mode='
     ff=['ffmpeg','-nostdin','-hide_banner','-loglevel','error']
-    rx=subprocess.Popen(ff+['-i',url+'listener&'+opts,'-map','0:v:0','-map','0:a:0','-c','copy','-bsf:a','aac_adtstoasc','-movflags','+frag_keyframe+empty_moov+default_base_moof','-f','mp4','pipe:1'],stdout=subprocess.PIPE)
+    rx=subprocess.Popen(ff+['-i',url+'listener&'+opts,'-map','0:v:0','-map','0:a:0','-c','copy','-bsf:a','aac_adtstoasc','-movflags','+frag_keyframe+delay_moov+default_base_moof','-f','mp4','pipe:1'],stdout=subprocess.PIPE)
     feed=Feed(); threading.Thread(target=feed.publish,args=(rx.stdout,),daemon=True).start(); server=start(a.port,token,feed); tx=None
     try:
         time.sleep(0.8)

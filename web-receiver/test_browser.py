@@ -15,7 +15,9 @@ try:
             page.goto('http://127.0.0.1:18766/');page.get_by_role('button',name='Conectar').click()
         rows=[]
         for page in pages:
-            page.wait_for_function('document.querySelector("video").getVideoPlaybackQuality().totalVideoFrames>30',timeout=25000)
+            try: page.wait_for_function('document.querySelector("video").getVideoPlaybackQuality().totalVideoFrames>30',timeout=25000)
+            except Exception:
+                print(page.evaluate('''() => ({status:document.querySelector('#status').textContent, error:document.querySelector('video').error?.message, ready:document.querySelector('video').readyState, paused:document.querySelector('video').paused, time:document.querySelector('video').currentTime, ranges:Array.from({length:document.querySelector('video').buffered.length},(_,i)=>[document.querySelector('video').buffered.start(i),document.querySelector('video').buffered.end(i)]), mse:MediaSource.isTypeSupported('video/mp4; codecs="avc1.4d401f, mp4a.40.2"')})'''),flush=True); raise
             rows.append(page.evaluate('''() => ({frames:document.querySelector('video').getVideoPlaybackQuality().totalVideoFrames,dropped:document.querySelector('video').getVideoPlaybackQuality().droppedVideoFrames, current:document.querySelector('video').currentTime})'''))
         pages[0].wait_for_function("document.querySelector('#receivers').textContent==='2'",timeout=8000)
         print(json.dumps({'scope':'two Chromium browser sessions, LAN loopback only','clients':rows,'passed':True},indent=2));b.close()
