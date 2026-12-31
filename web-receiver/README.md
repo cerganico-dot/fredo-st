@@ -30,3 +30,7 @@ Ruta privada HTTPS: https://tailscale.com/docs/reference/tailscale-cli/serve
 ## Alternativa: WireGuard servidor en router (Android cliente 5G)
 
 Sin Tailscale. Identificá la IPv4 LAN de la PC y la IPv4 exacta del túnel de Android. Ejemplo (reemplazar los valores): `python .\server.py --bind 192.168.1.161 --allow 10.9.0.2`. Abrí `http://192.168.1.161:8765/` en ambos dispositivos. Windows Firewall debe permitir TCP 8765 únicamente de la IP autorizada, red Privada; no abras el router. Si el router hace SNAT, habrá que identificar su IP de origen antes de autorizarla. HTTP está cifrado por WireGuard en el tramo 5G-router, no en router-PC; válido únicamente para prueba en LAN confiable. La protección de aplicación usa contraseña aleatoria y lista de IP exactas. No exponer públicamente; detener con Ctrl+C y eliminar la regla temporal de firewall.
+
+## Selección de bitrate
+
+`python server.py --bitrate-mbps 4` (valores enteros de 4 a 22, por defecto 4). CBR de video H.264 720p30, nivel 4.1, con audio y encapsulado adicionales. El panel muestra objetivo y flujo fMP4 generado aproximado, no ancho de banda disponible ni tráfico de VPN. Cambiar requiere reiniciar transmisor. Cada receptor recibe la señal completa; la salida total depende de los receptores remotos. No es bitrate adaptativo aún.

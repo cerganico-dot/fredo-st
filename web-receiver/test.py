@@ -1,7 +1,7 @@
-import http.client, signal, base64, concurrent.futures, json, pathlib, re, subprocess, sys, tempfile, time, urllib.request, urllib.error, socket
+import http.client, os, signal, base64, concurrent.futures, json, pathlib, re, subprocess, sys, tempfile, time, urllib.request, urllib.error, socket
 ROOT=pathlib.Path(__file__).resolve().parent
 port=18765
-proc=subprocess.Popen([sys.executable,'-u',str(ROOT/'server.py'),'--port',str(port),'--srt-port','19123'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+proc=subprocess.Popen([sys.executable,'-u',str(ROOT/'server.py'),'--port',str(port),'--srt-port','19123','--bitrate-mbps',os.environ.get('FREDO_TEST_BITRATE','4')],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
 try:
     for _ in range(3):
         line=proc.stdout.readline(); print(line.split(':')[0],flush=True)
@@ -32,8 +32,9 @@ try:
         req('/api/metrics',json.dumps(dict(id=name,played_s=1,buffer_ahead_s=.5,total_frames=30,dropped_frames=0,reconnects=0)).encode()).read()
         return {'id':name,'fragments':fragments,'audio_video_decoded':True}
     with concurrent.futures.ThreadPoolExecutor(2) as ex: rows=list(ex.map(viewer,['pc','tablet']))
-    status=json.loads(req('/api/status').read()); assert len(status['receivers'])==2
-    print(json.dumps({'scope':'two simulated HTTP clients; actual local SRT pipeline; no physical tablet or 5G','unauthorized_rejected':True,'non_allowlisted_source_rejected':True,'clients':rows,'metrics_receivers':len(status['receivers']),'passed':True},indent=2))
+    time.sleep(4)
+    status=json.loads(req('/api/status').read()); assert len(status['receivers'])==2; assert status['target_video_mbps']==int(os.environ.get('FREDO_TEST_BITRATE','4')); assert status['generated_payload_mbps'] and .7*status['target_video_mbps'] <= status['generated_payload_mbps'] <= 1.4*status['target_video_mbps']
+    print(json.dumps({'scope':'two simulated HTTP clients; actual local SRT pipeline; no physical tablet or 5G','unauthorized_rejected':True,'non_allowlisted_source_rejected':True,'clients':rows,'metrics_receivers':len(status['receivers']),'target_video_mbps':status['target_video_mbps'],'generated_payload_mbps':status['generated_payload_mbps'],'passed':True},indent=2))
 finally:
     proc.send_signal(signal.SIGINT)
     try: proc.wait(timeout=5)
