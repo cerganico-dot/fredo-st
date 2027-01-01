@@ -1,0 +1,94 @@
+name: Fredo MAIN two independent WAN endpoints
+on:
+  push:
+    branches: ['lab/edge-core-main-wan-20270101']
+    paths: ['field-wireguard/**', '.github/workflows/edge-core-main-wan.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  peer:
+    name: Edge/Core WAN endpoint ${{ matrix.role }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [receive, send]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install test dependencies and compile source
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wireguard-tools ffmpeg iproute2 iputils-ping openssl fonts-dejavu-core
+          python3 -m py_compile field-wireguard/{deploy,node,main_wan}.py
+      - name: Prepare ephemeral public key
+        run: |
+          umask 077
+          python3 field-wireguard/main_wan.py --phase prepare --role "${{ matrix.role }}" --folder "$RUNNER_TEMP/fredo-main"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fredo-wan-${{ github.run_attempt }}-${{ matrix.role }}-pub
+          path: ${{ runner.temp }}/fredo-main/public.pem
+          if-no-files-found: error
+          retention-days: 1
+      - name: Encrypt endpoint metadata to peer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          python3 field-wireguard/main_wan.py --phase envelope --role "${{ matrix.role }}" --folder "$RUNNER_TEMP/fredo-main"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fredo-wan-${{ github.run_attempt }}-${{ matrix.role }}-envelope
+          path: ${{ runner.temp }}/fredo-main/envelope.bin
+          if-no-files-found: error
+          retention-days: 1
+      - name: Decrypt peer envelope in this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          python3 field-wireguard/main_wan.py --phase receive-envelope --role "${{ matrix.role }}" --folder "$RUNNER_TEMP/fredo-main"
+      - name: Actual authenticated WAN MAIN test with encoded reference
+        run: |
+          umask 077
+          python3 field-wireguard/main_wan.py --phase network --role "${{ matrix.role }}" --folder "$RUNNER_TEMP/fredo-main" --srtla-dir "$GITHUB_WORKSPACE/field-wireguard" --output "$RUNNER_TEMP/fredo-main/summary.json"
+      - name: Upload synthetic frame traces and sanitized report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fredo-main-${{ github.run_attempt }}-${{ matrix.role }}
+          path: ${{ runner.temp }}/fredo-main/summary.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Delete temporary test media and credentials
+        if: always()
+        run: sudo rm -rf -- "$RUNNER_TEMP/fredo-main"
+  verdict:
+    needs: peer
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: fredo-main-${{ github.run_attempt }}-*
+          path: reports
+      - name: Compare full receiver generation to encoded TX reference (fail closed)
+        run: |
+          python3 field-wireguard/main_wan.py --phase compare --send-report "reports/fredo-main-${{ github.run_attempt }}-send/summary.json" --receive-report "reports/fredo-main-${{ github.run_attempt }}-receive/summary.json" --output verdict.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fredo-main-verdict
+          path: verdict.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -47,14 +47,25 @@ class Route:
             return cmd
         tone=int(r.get('tone_hz',800));kind=r['kind'];source=r.get('source','pattern')
         if source=='file':
-            inp=['-re','-stream_loop','-1','-i',r['path']];mapping=['-map','0:a:0']+(['-map','0:v:0'] if kind=='av' else [])
+            inp=['-re','-stream_loop','-1','-i',r['path']]
+            if r.get('source_audio',True):
+                mapping=['-map','0:a:0']
+            else:
+                inp+=['-re','-f','lavfi','-i','anullsrc=r=48000:cl=stereo']
+                mapping=['-map','1:a:0']
+            if kind=='av':mapping+=['-map','0:v:0']
         elif kind=='av':
             w,h,fps,gop=FORMATS[r['format']];inp=['-re','-f','lavfi','-i',f'testsrc2=size={w}x{h}:rate={fps}','-re','-f','lavfi','-i',f'sine=frequency={tone}:sample_rate=48000'];mapping=['-map','0:v:0','-map','1:a:0']
         else:inp=['-re','-f','lavfi','-i',f'sine=frequency={tone}:sample_rate=48000'];mapping=['-map','0:a:0']
         enc=[]
         if kind=='av':
             w,h,fps,gop=FORMATS[r['format']];rate=f'{r["bitrate_mbps"]}M';enc=['-vf',f'scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1','-r',fps,'-fps_mode','cfr','-c:v','libx264','-threads','2','-profile:v','main','-level:v','4.2','-pix_fmt','yuv420p','-preset','ultrafast','-tune','zerolatency','-g',str(gop),'-keyint_min',str(gop),'-sc_threshold','0','-bf','0','-b:v',rate,'-minrate',rate,'-maxrate',rate,'-bufsize',rate,'-x264-params','nal-hrd=cbr:force-cfr=1']
-        return ff+inp+mapping+enc+['-c:a','aac','-b:a','96k','-ar','48000','-ac','1' if kind=='audio' else '2','-f','mpegts',url]
+        output=['-f','mpegts',url]
+        if r.get('audit_reference',False):
+            reference=(self.folder/f'reference-{self.generation:04d}.ts').resolve().as_posix()
+            if any(c in reference for c in "|[]'\\"):raise ValueError('unsupported reference path characters')
+            output=['-f','tee',f'[f=mpegts]{reference}|[f=mpegts]{url}']
+        return ff+inp+mapping+enc+['-c:a','aac','-b:a','96k','-ar','48000','-ac','1' if kind=='audio' else '2']+output
     def start(self):
         self.generation+=1;self.progress={};self.last_progress=0.;self.state='connecting';self.started=time.monotonic()
         self.proc=subprocess.Popen(self.command(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)

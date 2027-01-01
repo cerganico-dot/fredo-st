@@ -1,11 +1,15 @@
 @echo off
 cd /d "%~dp0"
-set "PY=python"
-where python >nul 2>nul
-if errorlevel 1 set "PY=py -3"
-if exist "C:\videos\test.mp4" (
-  %PY% deploy.py demo --preview --browser --video "C:\videos\test.mp4"
-) else (
-  %PY% deploy.py demo --preview --browser
+echo FREDO ST - laboratorio local, no transmite entre dos equipos.
+set /p "MEDIA=Ruta completa del MP4 (o PATRON para prueba sintetica): "
+if /i "%MEDIA%"=="PATRON" (
+  python deploy.py demo --preview --browser
+  goto end
 )
+if not exist "%MEDIA%" (
+  echo ERROR: archivo inexistente. No se inicia otra fuente.
+  goto end
+)
+python deploy.py demo --video "%MEDIA%" --audit-reference --preview --browser
+:end
 pause

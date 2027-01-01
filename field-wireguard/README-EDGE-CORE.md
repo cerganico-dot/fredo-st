@@ -9,10 +9,7 @@ No reemplaza el software de la prueba móvil anterior.
 
 Requisitos: Python 3, FFmpeg con libsrt y libx264 en PATH. FFplay es opcional
 para visualizar el video en vivo. Extrae todos los archivos en una carpeta.
-Doble clic en Iniciar-FredoST.cmd. Usa C:\videos\test.mp4 si existe,
-de lo contrario genera imagen y tono de prueba. La fuente MP4 debe tener
-video y audio. Si no tiene audio, usa el patrón iniciando desde PowerShell:
-python deploy.py demo --preview --browser
+Doble clic en Iniciar-FredoST.cmd solo para laboratorio local. Elige un MP4 explícito; si el archivo no existe, se informa y no se sustituye. Un MP4 sin audio recibe silencio estéreo. El modo patrón requiere seleccionarlo expresamente.
 
 El panel abre http://127.0.0.1:8780/ (operator y clave aleatoria en consola).
 La ventana FFplay muestra la salida UDP local del receptor si está instalado;
@@ -40,14 +37,13 @@ En Core:
 python deploy.py run --config sesion/CORE_A.json --preview --browser
 
 En Edge:
-python deploy.py run --config EDGE.json --video C:\videos\test.mp4
+python deploy.py run --config EDGE.json --video C:\videos\test.mp4 --audit-reference
 
 En Linux se usa python3 y una ruta local propia; omite --video para patrón.
 Panel Core: http://192.168.1.161:8780/. El mismo proceso de Node supervisa
 TX/RX y reporta al mismo Control. Cambiar formato/bitrate reinicia solo
 el emisor seleccionado; no es un cambio sin corte. Ante caída del panel
-el flujo continúa con la última configuración aplicada. No se mide aún
-latencia cámara-monitor, retransmisiones SRT o pérdida cuadro por cuadro.
+el flujo continúa con la última configuración aplicada. Con --audit-reference queda un TS emitido por el mismo codificador; compararlo con el TS recibido en cada generación. La comparación no mide latencia cámara-monitor ni retransmisiones. El modo audit consume almacenamiento adicional.
 
 ## Escalar
 
