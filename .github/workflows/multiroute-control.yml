@@ -1,0 +1,23 @@
+name: Fredo ST central control and multiroute
+on:
+  push:
+    branches: ['lab/multiroute-control-20270101']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  media-control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python3 -m py_compile multiroute-control/node.py multiroute-control/control.py multiroute-control/test_control.py
+      - run: set -o pipefail; python3 multiroute-control/test_control.py | tee multiroute-control-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multiroute-control-report
+          path: multiroute-control-report.json
