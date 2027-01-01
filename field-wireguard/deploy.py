@@ -115,5 +115,5 @@ def main():
         m=json.loads((ROOT/'one.json').read_text());m['routes'][0].update(port=a.srt_port,preview_port=a.preview_port)
         directory=setup(m,'CORE_A',a.port,work.parent/(work.name+'-session'))
         run([directory/'CORE_A.json',directory/'EDGE.json'],a.seconds,work,a.video,a.preview,a.browser,a.audit_reference)
-    else:run(a.config,a.seconds,work,a.video,a.preview,a.browser)
+    else:run(a.config,a.seconds,work,a.video,a.preview,a.browser,a.audit_reference)
 if __name__=='__main__':main()
