@@ -1,0 +1,26 @@
+name: Fredo Edge Core regression after MAIN qualification update
+on:
+  push:
+    branches: ['lab/edge-core-main-wan-20270101']
+    paths: ['.github/workflows/edge-core-regression.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: set -o pipefail; python3 field-wireguard/test_one.py | tee one-report.json
+      - run: set -o pipefail; python3 field-wireguard/test_control.py | tee six-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: edge-core-regression
+          path: |
+            one-report.json
+            six-report.json
+          retention-days: 7
