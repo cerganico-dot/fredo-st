@@ -1,0 +1,25 @@
+name: Fredo ST field pairing and mixed SRT direction
+on:
+  push:
+    branches: ['lab/field-wireguard-20270101']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  field:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: set -o pipefail; python3 field-wireguard/test_control.py | tee control-report.json
+      - run: set -o pipefail; python3 field-wireguard/test_field.py | tee field-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: field-wireguard-report
+          path: |
+            control-report.json
+            field-report.json
