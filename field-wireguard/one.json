@@ -1,0 +1,1 @@
+{"nodes":{"EDGE":"127.0.0.1","CORE_A":"127.0.0.1"},"routes":[{"id":"match1-main","event":"match1","role":"MAIN","from":"EDGE","to":"CORE_A","port":23101,"key_env":"FREDO_MAIN_KEY","kind":"av","format":"1080p2997","bitrate_mbps":4,"latency_ms":600,"tone_hz":440,"preview_port":12345}]}

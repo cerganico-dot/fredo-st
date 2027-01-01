@@ -5,7 +5,7 @@ FORMATS={'1080p2997':(1920,1080,'30000/1001',15),'1080p30':(1920,1080,'30',15),'
 NAME=re.compile(r'^[A-Za-z0-9_-]{1,64}$')
 PRIVATE=[ipaddress.ip_network(x) for x in ('127.0.0.0/8','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','100.64.0.0/10')]
 def validate(m):
-    nodes=m['nodes']; routes=m['routes']; ids=set(); endpoints=set(); keys=set()
+    nodes=m['nodes']; routes=m['routes']; ids=set(); endpoints=set(); keys=set(); preview_endpoints=set()
     if not isinstance(nodes,dict) or not 1<=len(nodes)<=32 or not isinstance(routes,list) or not 1<=len(routes)<=64: raise ValueError('invalid node/route count')
     for name,host in nodes.items():
         if not NAME.fullmatch(name) or not any(ipaddress.IPv4Address(host) in n for n in PRIVATE):raise ValueError('only private IPv4 node endpoints')
@@ -18,6 +18,10 @@ def validate(m):
         if kind not in ('av','audio') or r['role'] not in ('MAIN','BUP','RETURN','IFB','INTERCOM','AUX'):raise ValueError('invalid route type')
         if type(r['latency_ms']) is not int or not 200<=r['latency_ms']<=2000:raise ValueError('invalid SRT latency')
         if kind=='av' and (r['format'] not in FORMATS or type(r['bitrate_mbps']) is not int or not 4<=r['bitrate_mbps']<=22):raise ValueError('invalid video profile')
+        if 'preview_port' in r:
+            pp=r['preview_port']
+            if kind!='av' or type(pp) is not int or not 1024<=pp<=65535 or (nodes[dst],pp) in preview_endpoints:raise ValueError('invalid preview port')
+            preview_endpoints.add((nodes[dst],pp))
         if r.get('source','pattern') not in ('pattern','file'):raise ValueError('invalid source')
         if r.get('source')=='file' and not isinstance(r.get('path'),str):raise ValueError('missing file path')
         if not 200<=int(r.get('tone_hz',800))<=1800:raise ValueError('invalid test tone')
@@ -36,7 +40,11 @@ class Route:
         ff=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-stats_period','0.5','-progress','pipe:1']
         if self.side=='rx':
             path=self.folder/f'capture-{self.generation:04d}.ts'
-            return ff+['-y','-i',url,'-map','0:a:0']+(['-map','0:v:0'] if r['kind']=='av' else [])+['-c','copy','-f','mpegts',str(path)]
+            mapping=['-map','0:a:0']+(['-map','0:v:0'] if r['kind']=='av' else [])
+            cmd=ff+['-y','-i',url]+mapping+['-c','copy','-f','mpegts',str(path)]
+            if r.get('preview_port'):
+                cmd+=mapping+['-c','copy','-flush_packets','1','-f','mpegts',f"udp://127.0.0.1:{r['preview_port']}?pkt_size=1316"]
+            return cmd
         tone=int(r.get('tone_hz',800));kind=r['kind'];source=r.get('source','pattern')
         if source=='file':
             inp=['-re','-stream_loop','-1','-i',r['path']];mapping=['-map','0:a:0']+(['-map','0:v:0'] if kind=='av' else [])
